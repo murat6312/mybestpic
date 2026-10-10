@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import * as MediaLibrary from 'expo-media-library';
+import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Button, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -11,8 +12,13 @@ const now = () => Date.now();
 type VideoRow = { id: string; filename: string | null; duration: number | null };
 type Card = { timeMs: number; score: number; uri: string };
 
-/** Temporary developer screen to verify the native pipeline on a device. */
+/** Developer screen to verify the native pipeline on a device; not reachable in release builds. */
 export default function DevScreen() {
+  if (!__DEV__) return <Redirect href="/" />;
+  return <DevTools />;
+}
+
+function DevTools() {
   const [permission, requestPermission] = MediaLibrary.usePermissions({ granularPermissions: ['video'] });
   const [videos, setVideos] = useState<VideoRow[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
