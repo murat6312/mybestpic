@@ -39,7 +39,7 @@ flowchart LR
    - Both: face sharpness (Laplacian variance) and exposure on the face crop.
 4. **Rank within the clip.** Explicit portrait criteria with weights; hard filters drop closed eyes, turned heads and heavy blur; near-duplicates are removed. A second pass decodes exact frames around the strongest candidates.
 5. **Swipe.** The card is cropped around the scored face. Right saves the full-resolution frame to `Pictures/MyBestPic` with the video's capture date (EXIF `DateTimeOriginal` + offset on Android, `PHAsset.creationDate` on iOS), so it sorts next to the video. A keep only counts once the photo is really saved. Left skips and can be undone. Every decision is stored locally for the planned personal ranker.
-6. **Proactive digest.** A background task looks for new videos (Android: about hourly; iOS: when the system schedules processing, usually overnight) and sends at most one notification a day. Results found between 22:00 and 09:00 wait until the morning. Tapping the notification opens the deck.
+6. **Evening digest.** A background task looks for new videos (Android: about hourly; iOS: when the system schedules processing, usually overnight). Frames found during the day are announced in one notification at 20:30, when people are back home and have time to look; new finds refresh the pending notification, and it is cancelled if the user has already reviewed everything. Finds after 22:00 wait until 09:00. At most one notification a day; tapping it opens the deck.
 
 ### Ranking roadmap
 
@@ -74,8 +74,7 @@ npx expo run:android      # development build on an emulator or device
 npm start                 # Metro for the development build
 npm test                  # unit tests (scoring, sampling plan, scheduling)
 npm run typecheck && npm run lint
-npx eas-cli build -p ios --profile ios-simulator   # cloud compile check for the Swift module
-```
+undefined```
 
 Test videos are not part of the repository. Put your own clips in `test-videos/` (ignored by git) and copy them to the emulator with `adb push`.
 
@@ -84,7 +83,7 @@ Test videos are not part of the repository. Put your own clips in `test-videos/`
 Verified on the Android emulator (API 36):
 - Library scan, two-pass analysis and SQLite queue: 9 test clips (720p to 4K, day, night, group) produced 37 candidate frames in about 3.5 minutes with software decoding.
 - Swipe right saves a full-resolution JPEG with the original capture date; swipe left and undo are stored correctly.
-- Background task runs while the app is closed, analyses new videos and posts the daily notification; tapping it opens the deck.
+- Background task runs while the app is closed and analyses new videos; daytime finds schedule the digest for 20:30, reviewing everything cancels it, and tapping the notification opens the deck.
 
 iOS: the Swift module compiles in an EAS iOS simulator build. Device testing waits for an Apple Developer account.
 

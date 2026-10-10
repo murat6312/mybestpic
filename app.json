@@ -21,7 +21,7 @@
     "android": {
       "package": "com.murattekin.mybestpic",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#4F46E5",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -65,7 +65,9 @@
       [
         "expo-notifications",
         {
-          "defaultChannel": "best-moments"
+          "defaultChannel": "best-moments",
+          "icon": "./assets/notification-icon.png",
+          "color": "#4F46E5"
         }
       ],
       "expo-background-task",
@@ -90,9 +92,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 160,
+          "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#E6F4FE"
+          "backgroundColor": "#4F46E5"
         }
       ]
     ],

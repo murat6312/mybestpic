@@ -1,3 +1,5 @@
+/** Evening digest: people review photos when they are back home, not while they are out filming. */
+export const EVENING = { hour: 20, minute: 30 };
 export const QUIET_START_HOUR = 22;
 export const MORNING_HOUR = 9;
 
@@ -8,12 +10,41 @@ export function dayKey(date: Date): string {
   return `${date.getFullYear()}-${m}-${d}`;
 }
 
-/** Now during the day; the next 09:00 during quiet hours (22:00–09:00). */
+function at(base: Date, hour: number, minute: number, addDays = 0): Date {
+  const date = new Date(base);
+  date.setDate(date.getDate() + addDays);
+  date.setHours(hour, minute, 0, 0);
+  return date;
+}
+
+/**
+ * When to deliver a digest for frames found at `now`:
+ * - daytime (09:00–20:30): this evening at 20:30
+ * - evening window (20:30–22:00): right away
+ * - late night (22:00–24:00): tomorrow 09:00
+ * - early morning (00:00–09:00, e.g. iOS overnight processing): today 09:00
+ */
 export function deliveryTime(now: Date): Date {
+  const evening = at(now, EVENING.hour, EVENING.minute);
   const hour = now.getHours();
-  if (hour >= MORNING_HOUR && hour < QUIET_START_HOUR) return now;
-  const morning = new Date(now);
-  morning.setHours(MORNING_HOUR, 0, 0, 0);
-  if (hour >= QUIET_START_HOUR) morning.setDate(morning.getDate() + 1);
-  return morning;
+  if (hour < MORNING_HOUR) return at(now, MORNING_HOUR, 0);
+  if (now < evening) return evening;
+  if (hour < QUIET_START_HOUR) return now;
+  return at(now, MORNING_HOUR, 0, 1);
+}
+
+/** Morning deliveries talk about yesterday's videos, evening ones about today's. */
+export function isMorningDelivery(when: Date): boolean {
+  return when.getHours() < 12;
+}
+
+/**
+ * At most one digest per calendar day. A digest scheduled for later today may be replaced
+ * (with an updated count); one that has already gone out today blocks further ones.
+ */
+export function canSchedule(lastDeliveryMs: number, when: Date, now: Date): boolean {
+  if (!lastDeliveryMs) return true;
+  const last = new Date(lastDeliveryMs);
+  const alreadyDelivered = lastDeliveryMs <= now.getTime();
+  return !(alreadyDelivered && dayKey(last) === dayKey(when));
 }

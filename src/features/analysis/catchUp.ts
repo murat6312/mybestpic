@@ -1,4 +1,5 @@
 import { scanLibrary, videoAccess } from '../library/library';
+import { scheduleDigest } from '../notify/notify';
 import { isOnboarded } from '../settings/settings';
 import { processQueue } from './queue';
 
@@ -8,6 +9,8 @@ export async function catchUp(): Promise<void> {
   try {
     if ((await videoAccess()) === 'all') await scanLibrary();
     await processQueue();
+    // Frames the user does not review before the evening still get the daily digest.
+    await scheduleDigest({ allowImmediate: false });
   } catch (error) {
     console.warn('catch-up failed', error);
   }

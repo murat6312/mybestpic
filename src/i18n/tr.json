@@ -6,7 +6,7 @@
     "allowVideos": "Videolara erişime izin ver",
     "pickInstead": "Bunun yerine videoları kendim seçeyim",
     "notifyTitle": "En iyi anlarınız otomatik gelsin mi?",
-    "notifyBody": "Video çektiğiniz günlerde en iyi karelerinizi hazırlayıp size haber veririz. Günde en fazla bir bildirim.",
+    "notifyBody": "Video çektiğiniz günlerde en iyi karelerinizi hazırlayıp akşam size haber veririz. Günde en fazla bir bildirim.",
     "notifyYes": "Evet, haber ver",
     "notifyNo": "Şimdi değil"
   },
@@ -49,7 +49,7 @@
   "settings": {
     "title": "Ayarlar",
     "notifications": "Günlük en iyi anlar bildirimi",
-    "notificationsHint": "Android: yeni videolardan sonra. iPhone: önceki günün sabah özeti.",
+    "notificationsHint": "Günde bir özet, akşam 20.30 civarı. Yeni video olmayan günlerde bildirim yok.",
     "access": "Video erişimi",
     "accessAll": "Tüm videolar",
     "accessLimited": "Yalnızca seçilen videolar",
@@ -60,12 +60,12 @@
   "notification": {
     "title": "En iyi anlarınız hazır",
     "body": {
-      "one": "Bugünkü videolarınızda 1 harika kare bulduk.",
-      "other": "Bugünkü videolarınızda %{count} harika kare bulduk."
+      "one": "Bugünkü videolarınızdan 1 harika kare seçtik.",
+      "other": "Bugünkü videolarınızdan %{count} harika kare seçtik."
     },
     "morningBody": {
-      "one": "Dünkü videolarınızda 1 harika kare bulduk.",
-      "other": "Dünkü videolarınızda %{count} harika kare bulduk."
+      "one": "Dünkü videolarınızdan 1 harika kare seçtik.",
+      "other": "Dünkü videolarınızdan %{count} harika kare seçtik."
     }
   }
 }

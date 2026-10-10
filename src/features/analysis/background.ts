@@ -3,7 +3,7 @@ import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 
 import { scanLibrary, videoAccess } from '../library/library';
-import { notifyBestMoments } from '../notify/notify';
+import { scheduleDigest } from '../notify/notify';
 import { processQueue } from './queue';
 
 export const BACKGROUND_SCAN_TASK = 'mybestpic-background-scan';
@@ -13,8 +13,8 @@ TaskManager.defineTask(BACKGROUND_SCAN_TASK, async () => {
   try {
     if ((await videoAccess()) !== 'all') return BackgroundTask.BackgroundTaskResult.Success;
     await scanLibrary();
-    const found = await processQueue();
-    await notifyBestMoments(found);
+    await processQueue();
+    await scheduleDigest();
     return BackgroundTask.BackgroundTaskResult.Success;
   } catch (error) {
     console.warn('background scan failed', error);

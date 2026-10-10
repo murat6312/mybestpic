@@ -31,7 +31,7 @@ export default function Settings() {
       setNotify(granted);
       if (granted) await registerBackgroundScan();
     } else {
-      disableNotifications();
+      await disableNotifications();
       setNotify(false);
       await unregisterBackgroundScan();
     }

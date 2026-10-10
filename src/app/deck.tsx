@@ -8,11 +8,17 @@ import FrameAnalyzer from '../../modules/frame-analyzer';
 import { Button } from '../components/Button';
 import { deck, recordSwipe, undoSwipe, type DeckCard } from '../db/db';
 import { cardUri } from '../features/deck/cardUri';
+import { cancelPendingDigest } from '../features/notify/notify';
 import { BackCard, SwipeCard, type SwipeDirection } from '../features/deck/SwipeCard';
 import { t } from '../i18n/i18n';
 import { colors, spacing } from '../theme';
 
 const now = () => Date.now();
+
+/** Everything reviewed (across all videos, not just this one): tonight's digest has nothing left to say. */
+async function cancelDigestIfAllReviewed() {
+  if (!(await deck()).length) await cancelPendingDigest();
+}
 
 type SavePermission = 'granted' | 'denied' | 'blocked';
 
@@ -80,6 +86,7 @@ export default function Deck() {
       if (direction === 'left') {
         await recordSwipe(current.id, 'left', deckPosition, dwell, null);
         setLastSkipped(current);
+        await cancelDigestIfAllReviewed();
         return;
       }
       setLastSkipped(null);
@@ -100,6 +107,7 @@ export default function Deck() {
         const saved = await FrameAnalyzer.exportFrame(current.asset_id, current.time_ms);
         await recordSwipe(current.id, 'right', deckPosition, dwell, saved);
         showToast(t('deck.savedToast'));
+        await cancelDigestIfAllReviewed();
       } catch (error) {
         console.warn('save failed', error);
         restore();

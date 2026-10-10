@@ -6,7 +6,7 @@
     "allowVideos": "Allow access to videos",
     "pickInstead": "Pick videos manually instead",
     "notifyTitle": "Get your best moments automatically?",
-    "notifyBody": "On days you record videos, we will prepare your best frames and let you know. At most one notification a day.",
+    "notifyBody": "On days you record videos, we will prepare your best frames and let you know in the evening. At most one notification a day.",
     "notifyYes": "Yes, notify me",
     "notifyNo": "Not now"
   },
@@ -49,7 +49,7 @@
   "settings": {
     "title": "Settings",
     "notifications": "Daily best-moments notification",
-    "notificationsHint": "Android: after new videos. iPhone: a morning summary of yesterday.",
+    "notificationsHint": "One summary a day, around 8:30 PM. Nothing on days without new videos.",
     "access": "Video access",
     "accessAll": "All videos",
     "accessLimited": "Selected videos only",
@@ -60,12 +60,12 @@
   "notification": {
     "title": "Your best moments are ready",
     "body": {
-      "one": "We found 1 great frame in today's videos.",
-      "other": "We found %{count} great frames in today's videos."
+      "one": "We picked 1 great frame from today's videos.",
+      "other": "We picked %{count} great frames from today's videos."
     },
     "morningBody": {
-      "one": "We found 1 great frame in yesterday's videos.",
-      "other": "We found %{count} great frames in yesterday's videos."
+      "one": "We picked 1 great frame from yesterday's videos.",
+      "other": "We picked %{count} great frames from yesterday's videos."
     }
   }
 }

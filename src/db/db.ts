@@ -147,6 +147,19 @@ export async function undoSwipe(candidateId: number): Promise<void> {
   await db().runAsync('DELETE FROM swipes WHERE candidate_id = ?', candidateId);
 }
 
+/** Unswiped frames from videos analysed after sinceMs (0 = all). */
+export async function pendingFramesSince(sinceMs: number): Promise<number> {
+  const row = await db().getFirstAsync<{ n: number }>(
+    `SELECT COUNT(*) AS n
+     FROM candidates c
+     JOIN videos v ON v.asset_id = c.asset_id
+     LEFT JOIN swipes s ON s.candidate_id = c.id
+     WHERE s.id IS NULL AND v.analyzed_at > ?`,
+    sinceMs,
+  );
+  return row?.n ?? 0;
+}
+
 export async function savedFrames(): Promise<{ saved_asset_id: string; card_path: string; created_at: number }[]> {
   return db().getAllAsync(
     `SELECT s.saved_asset_id, c.card_path, s.created_at
