@@ -1,0 +1,62 @@
+import FrameAnalyzer from '../../../modules/frame-analyzer';
+import { queuedVideos, saveCandidates, setVideoStatus } from '../../db/db';
+import { analyzeVideo } from './analyzeVideo';
+import { useProgress } from './progressStore';
+
+/** Bump when scoring changes so old results can be recomputed later. */
+export const SCORING_VERSION = 1;
+const CARD_MAX_SIDE = 1080;
+
+let running: Promise<number> | null = null;
+
+/**
+ * Analyses every queued video one by one and stores its best frames.
+ * Returns the number of new candidate frames. Concurrent calls share one run.
+ */
+export function processQueue(): Promise<number> {
+  if (!running) {
+    running = run().finally(() => {
+      running = null;
+    });
+  }
+  return running;
+}
+
+async function run(): Promise<number> {
+  const progress = useProgress.getState();
+  const queue = await queuedVideos();
+  if (!queue.length) return 0;
+
+  const subscription = FrameAnalyzer.addListener('onProgress', (e) =>
+    useProgress.getState().set({ framesDone: e.done, framesTotal: e.total }),
+  );
+  let found = 0;
+  try {
+    for (const [index, { asset_id: assetId }] of queue.entries()) {
+      progress.set({ running: true, videoIndex: index + 1, videoTotal: queue.length, framesDone: 0, framesTotal: 0 });
+      try {
+        await setVideoStatus(assetId, 'analyzing');
+        const analysis = await analyzeVideo(assetId);
+        const candidates = [];
+        for (const best of analysis.best) {
+          candidates.push({
+            timeMs: best.frame.timeMs,
+            score: best.score,
+            cardPath: await FrameAnalyzer.renderCard(assetId, best.frame.timeMs, CARD_MAX_SIDE),
+            features: { face: best.face, sharpness: best.frame.sharpness, aesthetics: best.frame.aesthetics },
+          });
+        }
+        await saveCandidates(assetId, SCORING_VERSION, candidates);
+        found += candidates.length;
+      } catch (error) {
+        console.warn('analysis failed', assetId, error);
+        await setVideoStatus(assetId, 'failed');
+      }
+      useProgress.getState().set({ revision: useProgress.getState().revision + 1 });
+    }
+  } finally {
+    subscription.remove();
+    useProgress.getState().set({ running: false });
+  }
+  return found;
+}

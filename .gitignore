@@ -39,3 +39,11 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+
+# test media (not redistributable)
+test-videos/
+
+# native build output of local modules
+modules/*/android/build/
+modules/*/android/.cxx/

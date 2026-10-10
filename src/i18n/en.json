@@ -1,0 +1,69 @@
+{
+  "onboarding": {
+    "title": "Your best shots are hiding in your videos",
+    "body": "MyBestPic looks through the videos on your phone and finds the frames where you look your best. Swipe right to keep one as a full-quality photo.",
+    "privacy": "Everything happens on your phone. Your videos never leave it.",
+    "allowVideos": "Allow access to videos",
+    "pickInstead": "Pick videos manually instead",
+    "notifyTitle": "Get your best moments automatically?",
+    "notifyBody": "On days you record videos, we will prepare your best frames and let you know. At most one notification a day.",
+    "notifyYes": "Yes, notify me",
+    "notifyNo": "Not now"
+  },
+  "home": {
+    "title": "Best moments",
+    "readyCount": {
+      "one": "1 frame waiting for you",
+      "other": "%{count} frames waiting for you"
+    },
+    "openDeck": "Review",
+    "scanNew": "Find new videos",
+    "pick": "Pick a video",
+    "analyzing": "Looking for your best frames… %{done}/%{total}",
+    "empty": "No videos analysed yet. Find new videos or pick one.",
+    "noFaces": "No clear face found",
+    "frames": {
+      "one": "1 frame",
+      "other": "%{count} frames"
+    },
+    "limited": "You gave access to selected videos only. New videos can't be found automatically.",
+    "expandAccess": "Allow more videos",
+    "saved": "Saved"
+  },
+  "deck": {
+    "title": "Swipe to keep",
+    "hintRight": "Keep",
+    "hintLeft": "Skip",
+    "undo": "Undo",
+    "done": "All caught up!",
+    "doneBody": "New best frames will appear here after your next videos.",
+    "savedToast": "Saved to your gallery",
+    "saveError": "Could not save this frame"
+  },
+  "saved": {
+    "title": "Saved",
+    "empty": "Frames you keep will show up here."
+  },
+  "settings": {
+    "title": "Settings",
+    "notifications": "Daily best-moments notification",
+    "notificationsHint": "Android: after new videos. iPhone: a morning summary of yesterday.",
+    "access": "Video access",
+    "accessAll": "All videos",
+    "accessLimited": "Selected videos only",
+    "accessNone": "Not allowed",
+    "clear": "Clear analysis data",
+    "privacy": "Videos are analysed on this phone and never uploaded."
+  },
+  "notification": {
+    "title": "Your best moments are ready",
+    "body": {
+      "one": "We found 1 great frame in today's videos.",
+      "other": "We found %{count} great frames in today's videos."
+    },
+    "morningBody": {
+      "one": "We found 1 great frame in yesterday's videos.",
+      "other": "We found %{count} great frames in yesterday's videos."
+    }
+  }
+}

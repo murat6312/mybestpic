@@ -1,0 +1,157 @@
+import * as SQLite from 'expo-sqlite';
+
+/** Local store for analysis results and swipe decisions. Frames themselves live on disk. */
+
+export type VideoStatus = 'queued' | 'analyzing' | 'done' | 'failed';
+
+export type CandidateRow = {
+  id: number;
+  asset_id: string;
+  time_ms: number;
+  score: number;
+  rank: number;
+  card_path: string;
+  features_json: string;
+};
+
+export type DeckCard = CandidateRow & { video_created_at: number };
+
+export type VideoRow = {
+  asset_id: string;
+  created_at: number;
+  duration_ms: number;
+  status: VideoStatus;
+  analyzed_at: number | null;
+  candidates: number;
+  pending: number;
+};
+
+let database: SQLite.SQLiteDatabase | null = null;
+
+export function db(): SQLite.SQLiteDatabase {
+  if (!database) {
+    database = SQLite.openDatabaseSync('mybestpic.db');
+    database.execSync(`
+      PRAGMA journal_mode = WAL;
+      CREATE TABLE IF NOT EXISTS videos (
+        asset_id TEXT PRIMARY KEY NOT NULL,
+        created_at INTEGER NOT NULL,
+        duration_ms INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        analyzed_at INTEGER,
+        scoring_version INTEGER
+      );
+      CREATE TABLE IF NOT EXISTS candidates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        asset_id TEXT NOT NULL REFERENCES videos(asset_id) ON DELETE CASCADE,
+        time_ms INTEGER NOT NULL,
+        score REAL NOT NULL,
+        rank INTEGER NOT NULL,
+        card_path TEXT NOT NULL,
+        features_json TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS candidates_asset ON candidates(asset_id);
+      CREATE TABLE IF NOT EXISTS swipes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        candidate_id INTEGER NOT NULL UNIQUE,
+        decision TEXT NOT NULL,
+        deck_position INTEGER NOT NULL,
+        dwell_ms INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        saved_asset_id TEXT
+      );
+    `);
+  }
+  return database;
+}
+
+export async function upsertVideo(assetId: string, createdAt: number, durationMs: number): Promise<void> {
+  await db().runAsync(
+    `INSERT INTO videos (asset_id, created_at, duration_ms, status) VALUES (?, ?, ?, 'queued')
+     ON CONFLICT(asset_id) DO NOTHING`,
+    assetId, createdAt, durationMs,
+  );
+}
+
+export async function setVideoStatus(assetId: string, status: VideoStatus): Promise<void> {
+  await db().runAsync('UPDATE videos SET status = ? WHERE asset_id = ?', status, assetId);
+}
+
+export async function saveCandidates(
+  assetId: string,
+  scoringVersion: number,
+  candidates: { timeMs: number; score: number; cardPath: string; features: unknown }[],
+): Promise<void> {
+  const conn = db();
+  await conn.withTransactionAsync(async () => {
+    await conn.runAsync('DELETE FROM candidates WHERE asset_id = ?', assetId);
+    for (const [rank, c] of candidates.entries()) {
+      await conn.runAsync(
+        'INSERT INTO candidates (asset_id, time_ms, score, rank, card_path, features_json) VALUES (?, ?, ?, ?, ?, ?)',
+        assetId, Math.round(c.timeMs), c.score, rank, c.cardPath, JSON.stringify(c.features),
+      );
+    }
+    await conn.runAsync(
+      "UPDATE videos SET status = 'done', analyzed_at = ?, scoring_version = ? WHERE asset_id = ?",
+      Date.now(), scoringVersion, assetId,
+    );
+  });
+}
+
+export async function queuedVideos(): Promise<{ asset_id: string }[]> {
+  return db().getAllAsync<{ asset_id: string }>(
+    "SELECT asset_id FROM videos WHERE status IN ('queued', 'analyzing') ORDER BY created_at DESC",
+  );
+}
+
+export async function listVideos(): Promise<VideoRow[]> {
+  return db().getAllAsync<VideoRow>(`
+    SELECT v.asset_id, v.created_at, v.duration_ms, v.status, v.analyzed_at,
+      COUNT(c.id) AS candidates,
+      COUNT(c.id) - COUNT(s.id) AS pending
+    FROM videos v
+    LEFT JOIN candidates c ON c.asset_id = v.asset_id
+    LEFT JOIN swipes s ON s.candidate_id = c.id
+    GROUP BY v.asset_id
+    ORDER BY v.created_at DESC`);
+}
+
+/** Unswiped candidates, newest videos first, best rank first. */
+export async function deck(assetId?: string): Promise<DeckCard[]> {
+  return db().getAllAsync<DeckCard>(
+    `SELECT c.*, v.created_at AS video_created_at
+     FROM candidates c
+     JOIN videos v ON v.asset_id = c.asset_id
+     LEFT JOIN swipes s ON s.candidate_id = c.id
+     WHERE s.id IS NULL AND (? IS NULL OR c.asset_id = ?)
+     ORDER BY v.created_at DESC, c.rank ASC`,
+    assetId ?? null, assetId ?? null,
+  );
+}
+
+export async function recordSwipe(
+  candidateId: number,
+  decision: 'right' | 'left',
+  deckPosition: number,
+  dwellMs: number,
+  savedAssetId: string | null,
+): Promise<void> {
+  await db().runAsync(
+    `INSERT OR REPLACE INTO swipes (candidate_id, decision, deck_position, dwell_ms, created_at, saved_asset_id)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    candidateId, decision, deckPosition, Math.round(dwellMs), Date.now(), savedAssetId,
+  );
+}
+
+export async function undoSwipe(candidateId: number): Promise<void> {
+  await db().runAsync('DELETE FROM swipes WHERE candidate_id = ?', candidateId);
+}
+
+export async function savedFrames(): Promise<{ saved_asset_id: string; card_path: string; created_at: number }[]> {
+  return db().getAllAsync(
+    `SELECT s.saved_asset_id, c.card_path, s.created_at
+     FROM swipes s JOIN candidates c ON c.id = s.candidate_id
+     WHERE s.decision = 'right' AND s.saved_asset_id IS NOT NULL
+     ORDER BY s.created_at DESC`,
+  );
+}

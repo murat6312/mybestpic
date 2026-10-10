@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["FrameAnalyzerModule"]
+  },
+  "android": {
+    "modules": ["com.murattekin.mybestpic.frameanalyzer.FrameAnalyzerModule"]
+  }
+}

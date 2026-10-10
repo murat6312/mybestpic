@@ -1,0 +1,20 @@
+import { NativeModule, requireNativeModule } from 'expo';
+
+import type {
+  AnalyzeOptions,
+  FrameAnalyzerModuleEvents,
+  FrameResult,
+  VideoInfo,
+} from './FrameAnalyzer.types';
+
+declare class FrameAnalyzerModule extends NativeModule<FrameAnalyzerModuleEvents> {
+  /** uri: Android content:// or file://, iOS ph://<localIdentifier> or file://. */
+  getVideoInfo(uri: string): Promise<VideoInfo>;
+  analyzeFrames(uri: string, timesMs: number[], options: AnalyzeOptions): Promise<FrameResult[]>;
+  /** Writes a JPEG preview of the exact frame and returns its file:// URI. */
+  renderCard(uri: string, timeMs: number, maxSide: number): Promise<string>;
+  /** Saves the full-resolution frame to the gallery with the capture date; returns the new asset URI. */
+  exportFrame(uri: string, timeMs: number): Promise<string>;
+}
+
+export default requireNativeModule<FrameAnalyzerModule>('FrameAnalyzer');

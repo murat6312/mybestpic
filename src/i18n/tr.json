@@ -1,0 +1,69 @@
+{
+  "onboarding": {
+    "title": "En güzel kareleriniz videolarınızda saklı",
+    "body": "MyBestPic telefonunuzdaki videolara bakar ve en güzel göründüğünüz kareleri bulur. Birini tam kaliteli fotoğraf olarak saklamak için sağa kaydırın.",
+    "privacy": "Her şey telefonunuzda olur. Videolarınız telefonunuzdan çıkmaz.",
+    "allowVideos": "Videolara erişime izin ver",
+    "pickInstead": "Bunun yerine videoları kendim seçeyim",
+    "notifyTitle": "En iyi anlarınız otomatik gelsin mi?",
+    "notifyBody": "Video çektiğiniz günlerde en iyi karelerinizi hazırlayıp size haber veririz. Günde en fazla bir bildirim.",
+    "notifyYes": "Evet, haber ver",
+    "notifyNo": "Şimdi değil"
+  },
+  "home": {
+    "title": "En iyi anlar",
+    "readyCount": {
+      "one": "Sizi bekleyen 1 kare var",
+      "other": "Sizi bekleyen %{count} kare var"
+    },
+    "openDeck": "İncele",
+    "scanNew": "Yeni videoları bul",
+    "pick": "Video seç",
+    "analyzing": "En iyi kareleriniz aranıyor… %{done}/%{total}",
+    "empty": "Henüz analiz edilen video yok. Yeni videoları bulun ya da bir video seçin.",
+    "noFaces": "Net bir yüz bulunamadı",
+    "frames": {
+      "one": "1 kare",
+      "other": "%{count} kare"
+    },
+    "limited": "Yalnızca seçtiğiniz videolara erişim verdiniz. Yeni videolar otomatik bulunamaz.",
+    "expandAccess": "Daha fazla videoya izin ver",
+    "saved": "Kaydedildi"
+  },
+  "deck": {
+    "title": "Saklamak için kaydırın",
+    "hintRight": "Sakla",
+    "hintLeft": "Geç",
+    "undo": "Geri al",
+    "done": "Hepsine baktınız!",
+    "doneBody": "Bir sonraki videolarınızdan sonra yeni en iyi kareler burada görünecek.",
+    "savedToast": "Galerinize kaydedildi",
+    "saveError": "Bu kare kaydedilemedi"
+  },
+  "saved": {
+    "title": "Kaydedilenler",
+    "empty": "Sakladığınız kareler burada görünecek."
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "notifications": "Günlük en iyi anlar bildirimi",
+    "notificationsHint": "Android: yeni videolardan sonra. iPhone: önceki günün sabah özeti.",
+    "access": "Video erişimi",
+    "accessAll": "Tüm videolar",
+    "accessLimited": "Yalnızca seçilen videolar",
+    "accessNone": "İzin verilmedi",
+    "clear": "Analiz verilerini temizle",
+    "privacy": "Videolar bu telefonda analiz edilir ve asla yüklenmez."
+  },
+  "notification": {
+    "title": "En iyi anlarınız hazır",
+    "body": {
+      "one": "Bugünkü videolarınızda 1 harika kare bulduk.",
+      "other": "Bugünkü videolarınızda %{count} harika kare bulduk."
+    },
+    "morningBody": {
+      "one": "Dünkü videolarınızda 1 harika kare bulduk.",
+      "other": "Dünkü videolarınızda %{count} harika kare bulduk."
+    }
+  }
+}
