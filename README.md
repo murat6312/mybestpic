@@ -74,7 +74,9 @@ npx expo run:android      # development build on an emulator or device
 npm start                 # Metro for the development build
 npm test                  # unit tests (scoring, sampling plan, scheduling)
 npm run typecheck && npm run lint
-undefined```
+npx eas-cli build -p ios --profile ios-simulator   # cloud compile check for the Swift module
+node scripts/make-icons.js assets                  # regenerate app, adaptive, splash and notification icons
+```
 
 Test videos are not part of the repository. Put your own clips in `test-videos/` (ignored by git) and copy them to the emulator with `adb push`.
 
