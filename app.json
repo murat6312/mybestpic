@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "MyBestPic",
+    "name": "Golden Frame",
     "slug": "mybestpic",
-    "scheme": "mybestpic",
+    "scheme": "goldenframe",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.murattekin.mybestpic",
+      "bundleIdentifier": "com.murattekin.goldenframe",
       "supportsTablet": false,
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
@@ -19,7 +19,7 @@
       }
     },
     "android": {
-      "package": "com.murattekin.mybestpic",
+      "package": "com.murattekin.goldenframe",
       "adaptiveIcon": {
         "backgroundColor": "#4F46E5",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -45,8 +45,8 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "MyBestPic looks through your videos on this device to find the frames where you look best. Videos never leave your phone.",
-          "savePhotosPermission": "MyBestPic saves the frames you pick to your photo library.",
+          "photosPermission": "Golden Frame looks through your videos on this device to find the frames where you look best. Videos never leave your phone.",
+          "savePhotosPermission": "Golden Frame saves the frames you pick to your photo library.",
           "isAccessMediaLocationEnabled": false,
           "preventAutomaticLimitedAccessAlert": true,
           "granularPermissions": [
@@ -57,7 +57,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "MyBestPic lets you pick a video to find its best frames.",
+          "photosPermission": "Golden Frame lets you pick a video to find its best frames.",
           "cameraPermission": false,
           "microphonePermission": false
         }

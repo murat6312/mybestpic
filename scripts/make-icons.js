@@ -1,5 +1,5 @@
 // Usage: node scripts/make-icons.js assets
-// Generates MyBestPic app, adaptive, monochrome, splash and notification icons as PNGs.
+// Generates Golden Frame app, adaptive, monochrome, splash and notification icons as PNGs.
 const fs = require('fs');
 const path = require('path');
 const { Resvg } = require('@resvg/resvg-js');

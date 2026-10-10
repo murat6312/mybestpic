@@ -1,7 +1,7 @@
 {
   "onboarding": {
     "title": "Your best shots are hiding in your videos",
-    "body": "MyBestPic looks through the videos on your phone and finds the frames where you look your best. Swipe right to keep one as a full-quality photo.",
+    "body": "Golden Frame looks through the videos on your phone and finds the frames where you look your best. Swipe right to keep one as a full-quality photo.",
     "privacy": "Everything happens on your phone. Your videos never leave it.",
     "allowVideos": "Allow access to videos",
     "pickInstead": "Pick videos manually instead",
@@ -39,7 +39,7 @@
     "doneBody": "New best frames will appear here after your next videos.",
     "savedToast": "Saved to your gallery",
     "saveError": "Could not save this frame",
-    "permissionDenied": "MyBestPic needs permission to add photos to your gallery.",
+    "permissionDenied": "Golden Frame needs permission to add photos to your gallery.",
     "openSettings": "Open settings"
   },
   "saved": {

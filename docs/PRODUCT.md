@@ -1,10 +1,10 @@
-# MyBestPic — Product Brief (v1, frozen)
+# Golden Frame — Product Brief (v1, frozen)
 
-Working name; the store name is decided at publishing time.
+Store titles: "Golden Frame: Video to Photo" (EN), "Golden Frame: Videodan Fotoğraf" (TR). The repository keeps its original name, mybestpic.
 
 ## Promise
 
-You recorded videos instead of photos. MyBestPic scans your own gallery videos on the device, finds the frames where you look your best and lets you keep them as full-resolution photos with one swipe.
+You recorded videos instead of photos. Golden Frame scans your own gallery videos on the device, finds the frames where you look your best and lets you keep them as full-resolution photos with one swipe.
 
 ## v1 scope
 

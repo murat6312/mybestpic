@@ -1,8 +1,8 @@
-# MyBestPic
+# Golden Frame
 
-You recorded a video instead of taking photos. MyBestPic scans your own gallery videos **on the device**, finds the frames where you look your best and lets you keep them as full-resolution photos with a swipe. On days you record videos it can tell you that your best moments are ready, so you never have to remember to open it.
+You recorded a video instead of taking photos. Golden Frame scans your own gallery videos **on the device**, finds the frames where you look your best and lets you keep them as full-resolution photos with a swipe. On days you record videos it can tell you that your best moments are ready, so you never have to remember to open it.
 
-> Working name. Cross-platform (Android + iOS), React Native + Expo SDK 57, TypeScript. No backend: videos never leave the phone.
+> Store title: "Golden Frame: Video to Photo". Cross-platform (Android + iOS), React Native + Expo SDK 57, TypeScript. No backend: videos never leave the phone.
 
 ## Screenshots
 
@@ -38,7 +38,7 @@ flowchart LR
    - iOS: `AVAssetImageGenerator` + Apple Vision (face capture quality, landmarks) + Core Image smile/blink flags, plus Apple's aesthetics score on iOS 18+.
    - Both: face sharpness (Laplacian variance) and exposure on the face crop.
 4. **Rank within the clip.** Explicit portrait criteria with weights; hard filters drop closed eyes, turned heads and heavy blur; near-duplicates are removed. A second pass decodes exact frames around the strongest candidates.
-5. **Swipe.** The card is cropped around the scored face. Right saves the full-resolution frame to `Pictures/MyBestPic` with the video's capture date (EXIF `DateTimeOriginal` + offset on Android, `PHAsset.creationDate` on iOS), so it sorts next to the video. A keep only counts once the photo is really saved. Left skips and can be undone. Every decision is stored locally for the planned personal ranker.
+5. **Swipe.** The card is cropped around the scored face. Right saves the full-resolution frame to `Pictures/Golden Frame` with the video's capture date (EXIF `DateTimeOriginal` + offset on Android, `PHAsset.creationDate` on iOS), so it sorts next to the video. A keep only counts once the photo is really saved. Left skips and can be undone. Every decision is stored locally for the planned personal ranker.
 6. **Evening digest.** A background task looks for new videos (Android: about hourly; iOS: when the system schedules processing, usually overnight). Frames found during the day are announced in one notification at 20:30, when people are back home and have time to look; new finds refresh the pending notification, and it is cancelled if the user has already reviewed everything. Finds after 22:00 wait until 09:00. At most one notification a day; tapping it opens the deck.
 
 ### Ranking roadmap

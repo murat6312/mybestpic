@@ -1,7 +1,7 @@
 {
   "onboarding": {
     "title": "En güzel kareleriniz videolarınızda saklı",
-    "body": "MyBestPic telefonunuzdaki videolara bakar ve en güzel göründüğünüz kareleri bulur. Birini tam kaliteli fotoğraf olarak saklamak için sağa kaydırın.",
+    "body": "Golden Frame telefonunuzdaki videolara bakar ve en güzel göründüğünüz kareleri bulur. Birini tam kaliteli fotoğraf olarak saklamak için sağa kaydırın.",
     "privacy": "Her şey telefonunuzda olur. Videolarınız telefonunuzdan çıkmaz.",
     "allowVideos": "Videolara erişime izin ver",
     "pickInstead": "Bunun yerine videoları kendim seçeyim",
@@ -39,7 +39,7 @@
     "doneBody": "Bir sonraki videolarınızdan sonra yeni en iyi kareler burada görünecek.",
     "savedToast": "Galerinize kaydedildi",
     "saveError": "Bu kare kaydedilemedi",
-    "permissionDenied": "MyBestPic'in galerinize fotoğraf ekleyebilmesi için izin gerekiyor.",
+    "permissionDenied": "Golden Frame'in galerinize fotoğraf ekleyebilmesi için izin gerekiyor.",
     "openSettings": "Ayarları aç"
   },
   "saved": {

@@ -18,7 +18,7 @@ import java.util.TimeZone
 import kotlin.math.abs
 
 /**
- * Saves a full-resolution frame to the gallery (Pictures/MyBestPic). The capture time is the
+ * Saves a full-resolution frame to the gallery (Pictures/Golden Frame). The capture time is the
  * video's capture time plus the frame offset, written to EXIF so MediaStore sorts it correctly.
  */
 internal class FrameExporter(private val context: Context) {
@@ -61,18 +61,18 @@ internal class FrameExporter(private val context: Context) {
 
   private fun insertIntoGallery(file: File, capturedAt: Long?): String {
     val resolver = context.contentResolver
-    val name = "MyBestPic_${capturedAt ?: System.currentTimeMillis()}"
+    val name = "GoldenFrame_${capturedAt ?: System.currentTimeMillis()}"
     val values = ContentValues().apply {
       put(MediaStore.Images.Media.DISPLAY_NAME, "$name.jpg")
       put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
       capturedAt?.let { put(MediaStore.Images.Media.DATE_TAKEN, it) }
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/MyBestPic")
+        put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Golden Frame")
         put(MediaStore.Images.Media.IS_PENDING, 1)
       } else {
         // Before Android 10 there is no RELATIVE_PATH: give the legacy provider the target path.
         @Suppress("DEPRECATION")
-        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "MyBestPic")
+        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Golden Frame")
         dir.mkdirs()
         var target = File(dir, "$name.jpg")
         var suffix = 1
