@@ -11,7 +11,11 @@
       "bundleIdentifier": "com.murattekin.mybestpic",
       "supportsTablet": false,
       "infoPlist": {
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": [
+          "en",
+          "tr"
+        ]
       }
     },
     "android": {
@@ -28,7 +32,13 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA"
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_MEDIA_VIDEO"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -39,7 +49,9 @@
           "savePhotosPermission": "MyBestPic saves the frames you pick to your photo library.",
           "isAccessMediaLocationEnabled": false,
           "preventAutomaticLimitedAccessAlert": true,
-          "granularPermissions": ["video"]
+          "granularPermissions": [
+            "video"
+          ]
         }
       ],
       [
@@ -62,8 +74,14 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": ["en", "tr"],
-            "android": ["en", "tr"]
+            "ios": [
+              "en",
+              "tr"
+            ],
+            "android": [
+              "en",
+              "tr"
+            ]
           }
         }
       ],
@@ -77,6 +95,13 @@
           "backgroundColor": "#E6F4FE"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "12593ebf-0ed0-4f55-b027-ecf7105fa395"
+      }
+    },
+    "owner": "muratbt"
   }
 }
