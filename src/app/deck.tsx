@@ -1,23 +1,44 @@
 import * as MediaLibrary from 'expo-media-library';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FrameAnalyzer from '../../modules/frame-analyzer';
 import { Button } from '../components/Button';
 import { deck, recordSwipe, undoSwipe, type DeckCard } from '../db/db';
+import { cardUri } from '../features/deck/cardUri';
 import { BackCard, SwipeCard, type SwipeDirection } from '../features/deck/SwipeCard';
 import { t } from '../i18n/i18n';
 import { colors, spacing } from '../theme';
 
 const now = () => Date.now();
 
-/** iOS needs add-only photo permission before saving; Android 10+ inserts its own files freely. */
-async function ensureSavePermission(): Promise<boolean> {
-  if (Platform.OS !== 'ios') return true;
-  const current = await MediaLibrary.getPermissionsAsync(true);
-  return current.granted || (await MediaLibrary.requestPermissionsAsync(true)).granted;
+type SavePermission = 'granted' | 'denied' | 'blocked';
+
+/**
+ * iOS always needs add-only photo access. Android 10+ inserts the app's own files freely;
+ * Android 7–9 needs WRITE_EXTERNAL_STORAGE (requested through the write-only path).
+ */
+async function ensureSavePermission(): Promise<SavePermission> {
+  const needsGrant = Platform.OS === 'ios' || (Platform.OS === 'android' && Number(Platform.Version) < 29);
+  if (!needsGrant) return 'granted';
+  let response = await MediaLibrary.getPermissionsAsync(true);
+  if (!response.granted && response.canAskAgain) response = await MediaLibrary.requestPermissionsAsync(true);
+  if (response.granted) return 'granted';
+  return response.canAskAgain ? 'denied' : 'blocked';
+}
+
+/** Centre the card crop on the scored face so landscape frames do not cut it off. */
+function faceFocus(card: DeckCard): { left: string; top: string } | undefined {
+  try {
+    const face = JSON.parse(card.features_json).face;
+    const x = Math.min(1, Math.max(0, face.x + face.w / 2));
+    const y = Math.min(1, Math.max(0, face.y + face.h / 2));
+    return { left: `${Math.round(x * 100)}%`, top: `${Math.round(y * 100)}%` };
+  } catch {
+    return undefined;
+  }
 }
 
 export default function Deck() {
@@ -25,9 +46,11 @@ export default function Deck() {
   const { width, height } = useWindowDimensions();
   const [cards, setCards] = useState<DeckCard[] | null>(null);
   const [lastSkipped, setLastSkipped] = useState<DeckCard | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; settings?: boolean } | null>(null);
   const shownAt = useRef(0);
   const position = useRef(0);
+  /** Cards already being handled; a late gesture callback must not handle them twice. */
+  const handled = useRef(new Set<number>());
 
   useEffect(() => {
     deck(assetId).then((rows) => {
@@ -39,39 +62,57 @@ export default function Deck() {
   const cardWidth = width - spacing.lg * 2;
   const cardHeight = Math.min(cardWidth * 1.4, height * 0.62);
 
+  const showToast = useCallback((text: string, settings = false) => {
+    setToast({ text, settings });
+    if (!settings) setTimeout(() => setToast(null), 1800);
+  }, []);
+
   const onSwipe = useCallback(
     async (direction: SwipeDirection) => {
       const current = cards?.[0];
-      if (!current) return;
-      setCards((list) => (list ? list.slice(1) : list));
+      if (!current || handled.current.has(current.id)) return;
+      handled.current.add(current.id);
+      setCards((list) => list?.filter((c) => c.id !== current.id) ?? list);
       const dwell = now() - shownAt.current;
       shownAt.current = now();
       const deckPosition = position.current++;
+
       if (direction === 'left') {
         await recordSwipe(current.id, 'left', deckPosition, dwell, null);
         setLastSkipped(current);
         return;
       }
       setLastSkipped(null);
-      let saved: string | null = null;
+
+      // A keep only counts once the photo is really in the gallery; otherwise the card comes back.
+      const restore = () => {
+        handled.current.delete(current.id);
+        position.current--;
+        setCards((list) => [current, ...(list ?? [])]);
+      };
+      const permission = await ensureSavePermission();
+      if (permission !== 'granted') {
+        restore();
+        showToast(t('deck.permissionDenied'), permission === 'blocked');
+        return;
+      }
       try {
-        if (await ensureSavePermission()) {
-          saved = await FrameAnalyzer.exportFrame(current.asset_id, current.time_ms);
-          setToast(t('deck.savedToast'));
-        }
+        const saved = await FrameAnalyzer.exportFrame(current.asset_id, current.time_ms);
+        await recordSwipe(current.id, 'right', deckPosition, dwell, saved);
+        showToast(t('deck.savedToast'));
       } catch (error) {
         console.warn('save failed', error);
-        setToast(t('deck.saveError'));
+        restore();
+        showToast(t('deck.saveError'));
       }
-      await recordSwipe(current.id, 'right', deckPosition, dwell, saved);
-      setTimeout(() => setToast(null), 1800);
     },
-    [cards],
+    [cards, showToast],
   );
 
   async function undo() {
     if (!lastSkipped) return;
     await undoSwipe(lastSkipped.id);
+    handled.current.delete(lastSkipped.id);
     setCards((list) => [lastSkipped, ...(list ?? [])]);
     setLastSkipped(null);
   }
@@ -87,10 +128,26 @@ export default function Deck() {
             <Text style={styles.doneBody}>{t('deck.doneBody')}</Text>
           </View>
         )}
-        {next && <BackCard key={`b${next.id}`} uri={next.card_path} width={cardWidth} height={cardHeight} />}
-        {top && <SwipeCard key={top.id} uri={top.card_path} width={cardWidth} height={cardHeight} onSwipe={onSwipe} />}
+        {next && (
+          <BackCard key={`b${next.id}`} uri={cardUri(next.card_path)} focus={faceFocus(next)} width={cardWidth} height={cardHeight} />
+        )}
+        {top && (
+          <SwipeCard
+            key={top.id}
+            uri={cardUri(top.card_path)}
+            focus={faceFocus(top)}
+            width={cardWidth}
+            height={cardHeight}
+            onSwipe={onSwipe}
+          />
+        )}
       </View>
-      {toast && <Text style={styles.toast}>{toast}</Text>}
+      {toast && (
+        <Pressable disabled={!toast.settings} onPress={() => Linking.openSettings()} style={styles.toast}>
+          <Text style={[styles.toastText, toast.settings && styles.toastWarning]}>{toast.text}</Text>
+          {toast.settings && <Text style={styles.toastLink}>{t('deck.openSettings')}</Text>}
+        </Pressable>
+      )}
       <View style={styles.buttons}>
         <View style={styles.button}>
           <Button title={`✕  ${t('deck.hintLeft')}`} variant="secondary" onPress={() => onSwipe('left')} disabled={!top} />
@@ -112,7 +169,10 @@ const styles = StyleSheet.create({
   done: { alignItems: 'center', padding: spacing.lg, gap: spacing.sm },
   doneTitle: { fontSize: 24, fontWeight: '800', color: colors.text },
   doneBody: { fontSize: 16, color: colors.muted, textAlign: 'center' },
-  toast: { alignSelf: 'center', color: colors.keep, fontWeight: '600' },
+  toast: { alignSelf: 'center', alignItems: 'center', paddingHorizontal: spacing.md },
+  toastText: { color: colors.keep, fontWeight: '600', textAlign: 'center' },
+  toastWarning: { color: colors.skip },
+  toastLink: { color: colors.primary, fontWeight: '600', marginTop: spacing.xs },
   buttons: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
   button: { flex: 1 },
 });

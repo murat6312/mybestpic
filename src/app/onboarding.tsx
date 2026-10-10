@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../components/Button';
 import { registerBackgroundScan } from '../features/analysis/background';
+import { catchUp } from '../features/analysis/catchUp';
 import { videoAccess } from '../features/library/library';
 import { enableNotifications } from '../features/notify/notify';
 import { setOnboarded } from '../features/settings/settings';
@@ -17,6 +18,7 @@ export default function Onboarding() {
   function finish() {
     setOnboarded();
     router.replace('/');
+    catchUp();
   }
 
   async function allowVideos() {

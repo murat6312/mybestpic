@@ -1,6 +1,6 @@
 import FrameAnalyzer from '../../../modules/frame-analyzer';
 import { pickBest, scoreClip, type ScoredFrame } from '../scoring/score';
-import { planCoarseTimes, planRefineTimes } from './plan';
+import { planCoarse, planRefineTimes } from './plan';
 
 const ANALYSIS_MAX_SIDE = 960;
 const REFINE_CANDIDATES = 4;
@@ -15,14 +15,14 @@ export type VideoAnalysis = {
 };
 
 /**
- * Two passes: score keyframes (fast), then decode exact frames around the strongest
- * candidates and re-rank everything together.
+ * Two passes: score a coarse sample of the clip (keyframes when dense, otherwise exact frames
+ * every second), then decode exact frames around the strongest candidates and re-rank together.
  */
 export async function analyzeVideo(uri: string): Promise<VideoAnalysis> {
   const started = Date.now();
   const info = await FrameAnalyzer.getVideoInfo(uri);
-  const coarseTimes = planCoarseTimes(info.keyframeTimesMs, info.durationMs);
-  const coarse = await FrameAnalyzer.analyzeFrames(uri, coarseTimes, { exact: false, maxSide: ANALYSIS_MAX_SIDE });
+  const plan = planCoarse(info.keyframeTimesMs, info.durationMs);
+  const coarse = await FrameAnalyzer.analyzeFrames(uri, plan.times, { exact: plan.exact, maxSide: ANALYSIS_MAX_SIDE });
 
   const leaders = pickBest(scoreClip(coarse), REFINE_CANDIDATES, MIN_GAP_MS * 2);
   const refineTimes = planRefineTimes(

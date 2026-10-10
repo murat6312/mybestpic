@@ -6,6 +6,8 @@ import { Button, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 
 import FrameAnalyzer from '../../modules/frame-analyzer';
 import { analyzeVideo, type VideoAnalysis } from '../features/analysis/analyzeVideo';
 
+const now = () => Date.now();
+
 type VideoRow = { id: string; filename: string | null; duration: number | null };
 type Card = { timeMs: number; score: number; uri: string };
 
@@ -19,7 +21,10 @@ export default function DevScreen() {
   const [cards, setCards] = useState<Card[]>([]);
   const [log, setLog] = useState<string[]>([]);
 
-  const append = (line: string) => setLog((l) => [line, ...l].slice(0, 30));
+  const append = (line: string) => {
+    console.log(`[dev] ${line}`);
+    setLog((l) => [line, ...l].slice(0, 30));
+  };
 
   useEffect(() => {
     const sub = FrameAnalyzer.addListener('onProgress', (e) => setProgress(`${e.done}/${e.total}`));
@@ -41,6 +46,14 @@ export default function DevScreen() {
     setAnalysis(null);
     setCards([]);
     try {
+      const info = await FrameAnalyzer.getVideoInfo(id);
+      append(`info ${info.width}x${info.height} ${Math.round(info.durationMs)}ms keyframes=${info.keyframeTimesMs.length} [${info.keyframeTimesMs.slice(0, 8).join(',')}]`);
+      const probe = await FrameAnalyzer.analyzeFrames(id, info.keyframeTimesMs.slice(0, 5), { exact: false, maxSide: 960 });
+      append(`probe frames=${probe.length} sizes=${probe.map((f) => `${f.width}x${f.height}/${f.faces.length}`).join(' ')}`);
+      const times = [500, 1000, 1500, 2000, 3000, 4000];
+      const t0 = now();
+      const exact = await FrameAnalyzer.analyzeFrames(id, times, { exact: true, maxSide: 960 });
+      append(`exact ${exact.length}/${times.length} got=[${exact.map((f) => Math.round(f.timeMs)).join(',')}] in ${now() - t0}ms`);
       const result = await analyzeVideo(id);
       setAnalysis(result);
       append(`analysed ${result.framesAnalysed} frames in ${result.elapsedMs} ms, best ${result.best.length}`);

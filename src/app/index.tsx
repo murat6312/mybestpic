@@ -7,6 +7,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
 import { deck, listVideos, type VideoRow } from '../db/db';
 import { useProgress } from '../features/analysis/progressStore';
+import { cardUri } from '../features/deck/cardUri';
 import { processQueue } from '../features/analysis/queue';
 import { pickVideos, scanLibrary, videoAccess, type Access } from '../features/library/library';
 import { isOnboarded } from '../features/settings/settings';
@@ -108,7 +109,7 @@ export default function Home() {
             onPress={() => router.push({ pathname: '/deck', params: { assetId: item.asset_id } })}
           >
             {item.cover ? (
-              <Image source={{ uri: item.cover }} style={styles.thumb} contentFit="cover" />
+              <Image source={{ uri: cardUri(item.cover) }} style={styles.thumb} contentFit="cover" />
             ) : (
               <View style={[styles.thumb, styles.thumbEmpty]} />
             )}

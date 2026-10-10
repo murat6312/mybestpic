@@ -8,10 +8,26 @@ struct AnalyzeOptions: Record {
 }
 
 public class FrameAnalyzerModule: Module {
+  /** Regenerable previews: Application Support, excluded from iCloud backup. */
+  private static let cardsDirectory: URL = {
+    let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    var dir = base.appendingPathComponent("cards", isDirectory: true)
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try? dir.setResourceValues(values)
+    return dir
+  }()
+
   public func definition() -> ModuleDefinition {
     Name("FrameAnalyzer")
 
     Events("onProgress")
+
+    // The container path changes between app updates, so cards are stored by name and resolved here.
+    Constant("cardsDirectory") { () -> String in
+      Self.cardsDirectory.absoluteString
+    }
 
     AsyncFunction("getVideoInfo") { (uri: String) async throws -> [String: Any] in
       let asset = try await VideoAssets.load(uri)
@@ -39,7 +55,9 @@ public class FrameAnalyzerModule: Module {
       for (index, timeMs) in timesMs.enumerated() {
         let requested = CMTime(value: CMTimeValue(timeMs), timescale: 1000)
         if let frame = try? await generator.image(at: requested) {
-          results.append(analyzer.analyze(frame.image, timeMs: CMTimeGetSeconds(frame.actualTime) * 1000))
+          // Round up so the integer time handed back to renderCard/exportFrame falls inside this frame.
+          let actualMs = (CMTimeGetSeconds(frame.actualTime) * 1000).rounded(.up)
+          results.append(analyzer.analyze(frame.image, timeMs: actualMs))
         }
         self.sendEvent("onProgress", ["uri": uri, "done": index + 1, "total": timesMs.count])
       }
@@ -48,16 +66,13 @@ public class FrameAnalyzerModule: Module {
 
     AsyncFunction("renderCard") { (uri: String, timeMs: Double, maxSide: Int) async throws -> String in
       let generator = try await VideoAssets.generator(for: uri, exact: true, maxSide: maxSide)
-      let frame = try await generator.image(at: CMTime(value: CMTimeValue(timeMs), timescale: 1000))
+      let frame = try await generator.image(at: VideoAssets.frameTime(timeMs))
       guard let data = UIImage(cgImage: frame.image).jpegData(compressionQuality: 0.9) else {
         throw FrameUnavailableException(timeMs)
       }
-      let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("cards", isDirectory: true)
-      try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-      let file = dir.appendingPathComponent("\(VideoAssets.stableHash(uri))_\(Int(timeMs)).jpg")
-      try data.write(to: file)
-      return file.absoluteString
+      let name = "\(VideoAssets.stableHash(uri))_\(Int(timeMs)).jpg"
+      try data.write(to: Self.cardsDirectory.appendingPathComponent(name))
+      return name
     }
 
     AsyncFunction("exportFrame") { (uri: String, timeMs: Double) async throws -> String in

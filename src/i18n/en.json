@@ -38,7 +38,9 @@
     "done": "All caught up!",
     "doneBody": "New best frames will appear here after your next videos.",
     "savedToast": "Saved to your gallery",
-    "saveError": "Could not save this frame"
+    "saveError": "Could not save this frame",
+    "permissionDenied": "MyBestPic needs permission to add photos to your gallery.",
+    "openSettings": "Open settings"
   },
   "saved": {
     "title": "Saved",

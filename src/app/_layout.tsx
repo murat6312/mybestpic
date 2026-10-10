@@ -4,20 +4,12 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { processQueue } from '../features/analysis/queue';
-import { scanLibrary, videoAccess } from '../features/library/library';
-import { isOnboarded } from '../features/settings/settings';
+import { catchUp } from '../features/analysis/catchUp';
 import { colors } from '../theme';
-
-/** Whenever the app comes to the foreground, pick up new videos and finish pending analysis. */
-async function catchUp() {
-  if (!isOnboarded()) return;
-  if ((await videoAccess()) === 'all') await scanLibrary();
-  await processQueue();
-}
 
 export default function RootLayout() {
   useEffect(() => {
+    // Whenever the app comes to the foreground, pick up new videos and finish pending analysis.
     catchUp();
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') catchUp();

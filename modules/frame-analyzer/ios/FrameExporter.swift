@@ -15,7 +15,7 @@ enum FrameExporter {
 
   static func export(uri: String, timeMs: Double) async throws -> String {
     let generator = try await VideoAssets.generator(for: uri, exact: true, maxSide: 0)
-    let frame = try await generator.image(at: CMTime(value: CMTimeValue(timeMs), timescale: 1000))
+    let frame = try await generator.image(at: VideoAssets.frameTime(timeMs))
     let source = VideoAssets.phAsset(uri)
     let capturedAt = source?.creationDate?.addingTimeInterval(CMTimeGetSeconds(frame.actualTime))
     let location = source?.location

@@ -25,7 +25,8 @@ internal object KeyframeIndex {
         if (t < 0 || t <= last) break
         times.add(t / 1000)
         last = t
-        extractor.seekTo(t + 1, MediaExtractor.SEEK_TO_NEXT_SYNC)
+        // Step 1 ms, not 1 us: edit-list shifts can round the next seek back onto the same keyframe.
+        extractor.seekTo(t + 1000, MediaExtractor.SEEK_TO_NEXT_SYNC)
       }
       return times
     } finally {

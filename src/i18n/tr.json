@@ -38,7 +38,9 @@
     "done": "Hepsine baktınız!",
     "doneBody": "Bir sonraki videolarınızdan sonra yeni en iyi kareler burada görünecek.",
     "savedToast": "Galerinize kaydedildi",
-    "saveError": "Bu kare kaydedilemedi"
+    "saveError": "Bu kare kaydedilemedi",
+    "permissionDenied": "MyBestPic'in galerinize fotoğraf ekleyebilmesi için izin gerekiyor.",
+    "openSettings": "Ayarları aç"
   },
   "saved": {
     "title": "Kaydedilenler",

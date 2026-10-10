@@ -61,13 +61,24 @@ internal class FrameExporter(private val context: Context) {
 
   private fun insertIntoGallery(file: File, capturedAt: Long?): String {
     val resolver = context.contentResolver
+    val name = "MyBestPic_${capturedAt ?: System.currentTimeMillis()}"
     val values = ContentValues().apply {
-      put(MediaStore.Images.Media.DISPLAY_NAME, "MyBestPic_${capturedAt ?: System.currentTimeMillis()}.jpg")
+      put(MediaStore.Images.Media.DISPLAY_NAME, "$name.jpg")
       put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
       capturedAt?.let { put(MediaStore.Images.Media.DATE_TAKEN, it) }
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/MyBestPic")
         put(MediaStore.Images.Media.IS_PENDING, 1)
+      } else {
+        // Before Android 10 there is no RELATIVE_PATH: give the legacy provider the target path.
+        @Suppress("DEPRECATION")
+        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "MyBestPic")
+        dir.mkdirs()
+        var target = File(dir, "$name.jpg")
+        var suffix = 1
+        while (target.exists()) target = File(dir, "${name}_${suffix++}.jpg")
+        @Suppress("DEPRECATION")
+        put(MediaStore.MediaColumns.DATA, target.absolutePath)
       }
     }
     val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -76,11 +87,17 @@ internal class FrameExporter(private val context: Context) {
       MediaStore.Images.Media.EXTERNAL_CONTENT_URI
     }
     val item = resolver.insert(collection, values) ?: throw GallerySaveException()
-    resolver.openOutputStream(item)?.use { out -> file.inputStream().use { it.copyTo(out) } }
-      ?: throw GallerySaveException()
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      val done = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
-      resolver.update(item, done, null, null)
+    try {
+      resolver.openOutputStream(item)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+        ?: throw GallerySaveException()
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val done = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
+        resolver.update(item, done, null, null)
+      }
+    } catch (error: Exception) {
+      // Never leave a pending or empty row behind in the user's gallery.
+      runCatching { resolver.delete(item, null, null) }
+      throw error
     }
     return item.toString()
   }

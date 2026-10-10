@@ -43,6 +43,14 @@ enum VideoAssets {
     return generator
   }
 
+  /**
+   * Millisecond times arrive rounded up to the next integer; +0.5 ms keeps zero-tolerance lookups
+   * inside the frame that was scored instead of the one before it.
+   */
+  static func frameTime(_ timeMs: Double) -> CMTime {
+    CMTime(value: CMTimeValue(((timeMs + 0.5) * 1000).rounded(.down)), timescale: 1_000_000)
+  }
+
   /** FNV-1a; Swift's hashValue changes between launches, file names must not. */
   static func stableHash(_ text: String) -> String {
     var hash: UInt64 = 0xcbf29ce484222325

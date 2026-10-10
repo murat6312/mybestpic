@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { savedFrames } from '../db/db';
+import { cardUri } from '../features/deck/cardUri';
 import { t } from '../i18n/i18n';
 import { colors, spacing } from '../theme';
 
@@ -31,7 +32,7 @@ export default function Saved() {
         columnWrapperStyle={{ gap: spacing.xs }}
         ListEmptyComponent={<Text style={styles.empty}>{t('saved.empty')}</Text>}
         renderItem={({ item }) => (
-          <Image source={{ uri: item.card_path }} style={{ width: size, height: size * 1.33, borderRadius: 8 }} contentFit="cover" />
+          <Image source={{ uri: cardUri(item.card_path) }} style={{ width: size, height: size * 1.33, borderRadius: 8 }} contentFit="cover" />
         )}
       />
     </View>

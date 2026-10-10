@@ -8,10 +8,12 @@ import type {
 } from './FrameAnalyzer.types';
 
 declare class FrameAnalyzerModule extends NativeModule<FrameAnalyzerModuleEvents> {
+  /** file:// base for card previews, resolved on every launch (ends with a slash). */
+  readonly cardsDirectory: string;
   /** uri: Android content:// or file://, iOS ph://<localIdentifier> or file://. */
   getVideoInfo(uri: string): Promise<VideoInfo>;
   analyzeFrames(uri: string, timesMs: number[], options: AnalyzeOptions): Promise<FrameResult[]>;
-  /** Writes a JPEG preview of the exact frame and returns its file:// URI. */
+  /** Writes a JPEG preview of the exact frame and returns its file name inside cardsDirectory. */
   renderCard(uri: string, timeMs: number, maxSide: number): Promise<string>;
   /** Saves the full-resolution frame to the gallery with the capture date; returns the new asset URI. */
   exportFrame(uri: string, timeMs: number): Promise<string>;

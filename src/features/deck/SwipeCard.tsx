@@ -19,6 +19,8 @@ export type SwipeDirection = 'left' | 'right';
 
 type Props = {
   uri: string;
+  /** Point of the image (percentages) to keep visible when the card crops it, e.g. the face. */
+  focus?: { left: string; top: string };
   width: number;
   height: number;
   onSwipe: (direction: SwipeDirection) => void;
@@ -27,7 +29,7 @@ type Props = {
 const FLING_VELOCITY = 800;
 
 /** One draggable photo card: fling right to keep, left to skip. */
-export function SwipeCard({ uri, width, height, onSwipe }: Props) {
+export function SwipeCard({ uri, focus, width, height, onSwipe }: Props) {
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const threshold = width * 0.3;
@@ -45,8 +47,9 @@ export function SwipeCard({ uri, width, height, onSwipe }: Props) {
           if (right || left) {
             const direction: SwipeDirection = right ? 'right' : 'left';
             x.set(
-              withTiming(right ? width * 1.5 : -width * 1.5, { duration: 180 }, () => {
-                scheduleOnRN(onSwipe, direction);
+              withTiming(right ? width * 1.5 : -width * 1.5, { duration: 180 }, (finished) => {
+                // A cancelled animation (unmount, button tap during the fling) must not swipe again.
+                if (finished) scheduleOnRN(onSwipe, direction);
               }),
             );
           } else {
@@ -74,7 +77,7 @@ export function SwipeCard({ uri, width, height, onSwipe }: Props) {
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, { width, height }, cardStyle]}>
-        <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} />
+        <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focus} transition={120} />
         <Animated.View style={[styles.stamp, styles.keep, keepStyle]}>
           <Text style={[styles.stampText, { color: colors.keep }]}>{t('deck.hintRight')}</Text>
         </Animated.View>
@@ -87,10 +90,10 @@ export function SwipeCard({ uri, width, height, onSwipe }: Props) {
 }
 
 /** Static card shown under the active one. */
-export function BackCard({ uri, width, height }: Omit<Props, 'onSwipe'>) {
+export function BackCard({ uri, focus, width, height }: Omit<Props, 'onSwipe'>) {
   return (
     <View style={[styles.card, styles.back, { width, height }]}>
-      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={focus} />
     </View>
   );
 }

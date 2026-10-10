@@ -94,21 +94,50 @@ final class FaceAnalyzer {
     if let ciFace {
       description["smile"] = ciFace.hasSmile ? 0.85 : 0.15
     }
-    if let left = eyeOpenness(landmarks?.leftEye) {
-      description["leftEyeOpen"] = (ciFace?.leftEyeClosed ?? false) ? min(left, 0.2) : left
+    let imageSize = CGSize(width: width, height: height)
+    let left = eyeOpenness(landmarks?.leftEye, imageSize: imageSize)
+    let right = eyeOpenness(landmarks?.rightEye, imageSize: imageSize)
+    // A Core Image "closed" flag wins even when the landmark contour is missing.
+    if ciFace?.leftEyeClosed == true {
+      description["leftEyeOpen"] = min(left ?? 0.1, 0.2)
+    } else if let left {
+      description["leftEyeOpen"] = left
     }
-    if let right = eyeOpenness(landmarks?.rightEye) {
-      description["rightEyeOpen"] = (ciFace?.rightEyeClosed ?? false) ? min(right, 0.2) : right
+    if ciFace?.rightEyeClosed == true {
+      description["rightEyeOpen"] = min(right ?? 0.1, 0.2)
+    } else if let right {
+      description["rightEyeOpen"] = right
     }
     return description
   }
 
-  /** Eye height/width ratio from the landmark contour, mapped to 0..1. */
-  private func eyeOpenness(_ region: VNFaceLandmarkRegion2D?) -> Double? {
-    guard let points = region?.normalizedPoints, points.count >= 4 else { return nil }
-    let xs = points.map { Double($0.x) }
-    let ys = points.map { Double($0.y) }
-    guard let minX = xs.min(), let maxX = xs.max(), let minY = ys.min(), let maxY = ys.max(),
+  /**
+   * Eye height/width ratio from the landmark contour in image pixels, measured along the eye's own
+   * axis (the two farthest points) so head tilt does not make a closed eye look open. Mapped to 0..1.
+   */
+  private func eyeOpenness(_ region: VNFaceLandmarkRegion2D?, imageSize: CGSize) -> Double? {
+    guard let region, region.pointCount >= 4 else { return nil }
+    let points = region.pointsInImage(imageSize: imageSize)
+    var p0 = points[0]
+    var p1 = points[0]
+    var longest = 0.0
+    for i in 0..<points.count {
+      for j in (i + 1)..<points.count {
+        let d = hypot(Double(points[j].x - points[i].x), Double(points[j].y - points[i].y))
+        if d > longest {
+          longest = d
+          p0 = points[i]
+          p1 = points[j]
+        }
+      }
+    }
+    guard longest > 0 else { return nil }
+    let angle = atan2(Double(p1.y - p0.y), Double(p1.x - p0.x))
+    let c = cos(angle)
+    let s = sin(angle)
+    let along = points.map { Double($0.x - p0.x) * c + Double($0.y - p0.y) * s }
+    let across = points.map { -Double($0.x - p0.x) * s + Double($0.y - p0.y) * c }
+    guard let minX = along.min(), let maxX = along.max(), let minY = across.min(), let maxY = across.max(),
           maxX - minX > 0 else { return nil }
     let ratio = (maxY - minY) / (maxX - minX)
     return min(max((ratio - 0.12) / (0.28 - 0.12), 0), 1)

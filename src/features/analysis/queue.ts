@@ -39,10 +39,12 @@ async function run(): Promise<number> {
         const analysis = await analyzeVideo(assetId);
         const candidates = [];
         for (const best of analysis.best) {
+          // One integer time for the card, the database and the later export, so all three match.
+          const timeMs = Math.ceil(best.frame.timeMs);
           candidates.push({
-            timeMs: best.frame.timeMs,
+            timeMs,
             score: best.score,
-            cardPath: await FrameAnalyzer.renderCard(assetId, best.frame.timeMs, CARD_MAX_SIDE),
+            cardPath: await FrameAnalyzer.renderCard(assetId, timeMs, CARD_MAX_SIDE),
             features: { face: best.face, sharpness: best.frame.sharpness, aesthetics: best.frame.aesthetics },
           });
         }
