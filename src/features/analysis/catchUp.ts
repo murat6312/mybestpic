@@ -7,7 +7,8 @@ import { processQueue } from './queue';
 export async function catchUp(): Promise<void> {
   if (!isOnboarded()) return;
   try {
-    if ((await videoAccess()) === 'all') await scanLibrary();
+    const access = await videoAccess();
+    if (access !== 'none') await scanLibrary({ access });
     await processQueue();
     // Frames the user does not review before the evening still get the daily digest.
     await scheduleDigest({ allowImmediate: false });

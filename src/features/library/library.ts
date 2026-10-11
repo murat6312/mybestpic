@@ -12,9 +12,11 @@ const CURSOR_KEYS = {
 type CursorField = keyof typeof CURSOR_KEYS;
 /** On the very first scan, look this far back. */
 const FIRST_SCAN_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
-const MAX_PER_SCAN = 20;
+/** Upper bound for one query; queuing is cheap, the analysis queue paces the real work. */
+export const QUERY_LIMIT = 500;
 const MIN_DURATION_MS = 1500;
 const MAX_DURATION_MS = 10 * 60 * 1000;
+const LIMITED_MAX_VIDEOS = 50;
 
 export type Access = 'all' | 'limited' | 'none';
 
@@ -27,33 +29,49 @@ export async function videoAccess(request = false): Promise<Access> {
 }
 
 /**
- * Oldest first, one page at a time. The cursor only moves past rows actually read, so a backlog
- * larger than one page is picked up by the next scans instead of being skipped.
+ * Oldest first. The comparison is inclusive because Android stores modification times in whole
+ * seconds: several videos saved in the same second would otherwise be skipped after a page break.
+ * Rows read twice are harmless (the queue ignores known videos). The cursor only moves past rows
+ * actually read, so a backlog larger than one query is picked up by the next scan.
  */
 async function videosAfter(field: CursorField, now: number) {
   const stored = Number(Storage.getItemSync(CURSOR_KEYS[field]));
   const since = stored > 0 ? stored : now - FIRST_SCAN_WINDOW_MS;
   const rows = await new MediaLibrary.Query()
     .eq(MediaLibrary.AssetField.MEDIA_TYPE, MediaLibrary.MediaType.VIDEO)
-    .gt(field, since)
+    .gte(field, since)
     .orderBy({ key: field, ascending: true })
-    .limit(MAX_PER_SCAN)
+    .limit(QUERY_LIMIT)
     .exeForMetadata();
   const last = rows.at(-1);
   const lastTime = field === MediaLibrary.AssetField.CREATION_TIME ? last?.creationTime : last?.modificationTime;
-  const next = rows.length === MAX_PER_SCAN && lastTime != null ? lastTime : now;
+  const next = rows.length === QUERY_LIMIT && lastTime != null ? lastTime : now;
   return { rows, commit: () => Storage.setItemSync(CURSOR_KEYS[field], String(next)) };
+}
+
+/** With limited access the user hand-picked the visible videos, often old ones: take them all. */
+async function allAccessibleVideos() {
+  const rows = await new MediaLibrary.Query()
+    .eq(MediaLibrary.AssetField.MEDIA_TYPE, MediaLibrary.MediaType.VIDEO)
+    .orderBy({ key: MediaLibrary.AssetField.CREATION_TIME, ascending: false })
+    .limit(LIMITED_MAX_VIDEOS)
+    .exeForMetadata();
+  return { rows, commit: () => {} };
 }
 
 /**
  * Queues videos recorded OR added/changed since the last scan (saved WhatsApp/AirDrop videos keep
- * an old capture date but get a fresh modification time). Returns how many were queued.
+ * an old capture date but get a fresh modification time). With limited access every visible video
+ * is queued instead. Returns how many were queued.
  */
-export async function scanLibrary(now = Date.now()): Promise<number> {
-  const [recorded, changed] = await Promise.all([
-    videosAfter(MediaLibrary.AssetField.CREATION_TIME, now),
-    videosAfter(MediaLibrary.AssetField.MODIFICATION_TIME, now),
-  ]);
+export async function scanLibrary({ access = 'all' as Access, now = Date.now() } = {}): Promise<number> {
+  const [recorded, changed] =
+    access === 'limited'
+      ? [await allAccessibleVideos(), { rows: [], commit: () => {} }]
+      : await Promise.all([
+          videosAfter(MediaLibrary.AssetField.CREATION_TIME, now),
+          videosAfter(MediaLibrary.AssetField.MODIFICATION_TIME, now),
+        ]);
   const rows = [...new Map([...recorded.rows, ...changed.rows].map((r) => [r.id, r])).values()];
 
   let queued = 0;

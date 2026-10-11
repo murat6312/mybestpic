@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { registerBackgroundScan, unregisterBackgroundScan } from '../features/analysis/background';
+import { catchUp } from '../features/analysis/catchUp';
 import { videoAccess, type Access } from '../features/library/library';
 import { disableNotifications, enableNotifications, notificationsEnabled } from '../features/notify/notify';
 import { t } from '../i18n/i18n';
@@ -41,6 +42,7 @@ export default function Settings() {
     if (access === 'limited') await MediaLibrary.presentPermissionsPicker(['video']);
     else if (access === 'none') await Linking.openSettings();
     setAccess(await videoAccess());
+    await catchUp();
   }
 
   return (

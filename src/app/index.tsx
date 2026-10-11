@@ -6,6 +6,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '../components/Button';
 import { deck, listVideos, type VideoRow } from '../db/db';
+import { catchUp } from '../features/analysis/catchUp';
 import { useProgress } from '../features/analysis/progressStore';
 import { cardUri } from '../features/deck/cardUri';
 import { processQueue } from '../features/analysis/queue';
@@ -45,8 +46,15 @@ export default function Home() {
   if (!isOnboarded()) return <Redirect href="/onboarding" />;
 
   async function findNew() {
-    await scanLibrary();
+    await scanLibrary({ access: access ?? 'all' });
     await processQueue();
+  }
+
+  /** Newly allowed videos are analysed right away. */
+  async function allowMore() {
+    await MediaLibrary.presentPermissionsPicker(['video']);
+    await reload();
+    await catchUp();
   }
 
   async function pick() {
@@ -74,7 +82,7 @@ export default function Home() {
             {access === 'limited' && (
               <View style={styles.banner}>
                 <Text style={styles.bannerText}>{t('home.limited')}</Text>
-                <Pressable onPress={() => MediaLibrary.presentPermissionsPicker(['video']).then(reload)}>
+                <Pressable onPress={allowMore}>
                   <Text style={styles.link}>{t('home.expandAccess')}</Text>
                 </Pressable>
               </View>
@@ -90,7 +98,7 @@ export default function Home() {
               </Text>
             )}
             <View style={styles.actions}>
-              {access === 'all' && (
+              {access !== 'none' && (
                 <View style={styles.action}>
                   <Button title={t('home.scanNew')} variant="secondary" onPress={findNew} disabled={progress.running} />
                 </View>

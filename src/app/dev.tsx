@@ -2,10 +2,11 @@ import { Image } from 'expo-image';
 import * as MediaLibrary from 'expo-media-library';
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Button, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button, FlatList, Image as RNImage, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import FrameAnalyzer from '../../modules/frame-analyzer';
 import { analyzeVideo, type VideoAnalysis } from '../features/analysis/analyzeVideo';
+import { cardUri } from '../features/deck/cardUri';
 
 const now = () => Date.now();
 
@@ -56,6 +57,8 @@ function DevTools() {
       append(`info ${info.width}x${info.height} ${Math.round(info.durationMs)}ms keyframes=${info.keyframeTimesMs.length} [${info.keyframeTimesMs.slice(0, 8).join(',')}]`);
       const probe = await FrameAnalyzer.analyzeFrames(id, info.keyframeTimesMs.slice(0, 5), { exact: false, maxSide: 960 });
       append(`probe frames=${probe.length} sizes=${probe.map((f) => `${f.width}x${f.height}/${f.faces.length}`).join(' ')}`);
+      const probeCard = cardUri(await FrameAnalyzer.renderCard(id, Math.min(1000, info.durationMs / 2), 600));
+      RNImage.getSize(probeCard, (w, h) => append(`card ${w}x${h} (video ${info.width}x${info.height})`));
       const times = [500, 1000, 1500, 2000, 3000, 4000];
       const t0 = now();
       const exact = await FrameAnalyzer.analyzeFrames(id, times, { exact: true, maxSide: 960 });
@@ -65,7 +68,7 @@ function DevTools() {
       append(`analysed ${result.framesAnalysed} frames in ${result.elapsedMs} ms, best ${result.best.length}`);
       const rendered: Card[] = [];
       for (const s of result.best) {
-        rendered.push({ timeMs: s.frame.timeMs, score: s.score, uri: await FrameAnalyzer.renderCard(id, s.frame.timeMs, 1080) });
+        rendered.push({ timeMs: s.frame.timeMs, score: s.score, uri: cardUri(await FrameAnalyzer.renderCard(id, Math.ceil(s.frame.timeMs), 1080)) });
       }
       setCards(rendered);
     } catch (e) {
