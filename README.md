@@ -82,7 +82,7 @@ Test videos are not part of the repository. Put your own clips in `test-videos/`
 
 ## Status
 
-Verified on the Android emulator (API 36):
+Verified on the Android emulator (API 36); the full test matrix is in [docs/TESTING.md](docs/TESTING.md):
 - Library scan, two-pass analysis and SQLite queue: 9 test clips (720p to 4K, day, night, group) produced 37 candidate frames in about 3.5 minutes with software decoding.
 - Swipe right saves a full-resolution JPEG with the original capture date; swipe left and undo are stored correctly.
 - Background task runs while the app is closed and analyses new videos; daytime finds schedule the digest for 20:30, reviewing everything cancels it, and tapping the notification opens the deck.
