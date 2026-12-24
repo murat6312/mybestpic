@@ -1,5 +1,4 @@
-import * as Notifications from 'expo-notifications';
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
@@ -7,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { catchUp } from '../features/analysis/catchUp';
 import { ErrorScreen } from '../features/errors/ErrorScreen';
+import { openTappedNotifications } from '../features/notify/openTapped';
 import { colors } from '../theme';
 
 /** expo-router renders this when any screen throws while rendering. */
@@ -19,13 +19,10 @@ export default function RootLayout() {
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') catchUp();
     });
-    const tapped = Notifications.addNotificationResponseReceivedListener((response) => {
-      const url = response.notification.request.content.data?.url;
-      if (typeof url === 'string') router.push(url as '/deck');
-    });
+    const stopOpening = openTappedNotifications();
     return () => {
       appState.remove();
-      tapped.remove();
+      stopOpening();
     };
   }, []);
 
