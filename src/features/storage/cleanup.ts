@@ -3,6 +3,7 @@ import { Directory, File } from 'expo-file-system';
 import FrameAnalyzer from '../../../modules/frame-analyzer';
 import { clearAnalyses, dropSkippedCards, expireAnalyses, finishedCopies, pickedCopies } from '../../db/db';
 import { cardUri } from '../deck/cardUri';
+import { clearErrors } from '../errors/errorLog';
 
 /**
  * Keeps the app's own files small. Photos saved to the gallery are never touched.
@@ -29,13 +30,14 @@ export async function cleanUp(now = Date.now()): Promise<void> {
   for (const uri of await finishedCopies(now - UNDO_WINDOW_MS)) remove(uri);
 }
 
-/** Deletes every card, face measurement and picker copy. New videos are still analysed later. */
+/** Deletes every card, face measurement, picker copy and stored error. New videos are still analysed later. */
 export async function clearAnalysisData(): Promise<void> {
   const copies = await pickedCopies();
   await clearAnalyses();
   copies.forEach(remove);
   const cards = new Directory(FrameAnalyzer.cardsDirectory);
   if (cards.exists) for (const item of cards.list()) item.delete();
+  clearErrors();
 }
 
 /** Bytes the app's own files take: cards plus picker copies. */

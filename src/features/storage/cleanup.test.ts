@@ -2,12 +2,23 @@
 /** The app's own files (cards, picker copies) against a real SQLite database and a fake disk. */
 jest.mock('expo-sqlite', () => require('../../test/fakeSqlite'));
 jest.mock('expo-file-system', () => require('../../test/fakeFileSystem'));
+const mockStore = new Map<string, string>();
+jest.mock('expo-sqlite/kv-store', () => ({
+  __esModule: true,
+  default: {
+    getItemSync: (k: string) => mockStore.get(k) ?? null,
+    setItemSync: (k: string, v: string) => mockStore.set(k, v),
+    removeItemSync: (k: string) => mockStore.delete(k),
+  },
+}));
 jest.mock('../../../modules/frame-analyzer', () => ({ __esModule: true, default: { cardsDirectory: 'file:///cards/' } }));
 
 // eslint-disable-next-line import/first
 import { db, deck, listVideos, queuedVideos, recordSwipe, saveCandidates, upsertVideo } from '../../db/db';
 // eslint-disable-next-line import/first
 import { disk as mockDisk } from '../../test/fakeFileSystem';
+// eslint-disable-next-line import/first
+import { recentErrors, recordError } from '../errors/errorLog';
 // eslint-disable-next-line import/first
 import { cleanUp, clearAnalysisData, storageUsed } from './cleanup';
 
@@ -82,11 +93,13 @@ it('clears all analysis data without analysing the same videos again', async () 
   await analysed(picked, ['c.jpg']);
   await swipe('a.jpg', 'right', 0);
   mockDisk.set(card('orphan.jpg'), 100);
+  recordError(new Error('render failed'));
   expect(await storageUsed()).toBe(30_000_000 + 3 * 200_000 + 100);
 
   await clearAnalysisData();
 
   expect(mockDisk.size).toBe(0);
+  expect(recentErrors()).toEqual([]);
   expect(await storageUsed()).toBe(0);
   expect(await deck()).toEqual([]);
   expect(await listVideos()).toEqual([]);

@@ -21,3 +21,7 @@ export function recordError(error: Error, now = Date.now()): void {
   const entry: LoggedError = { at: now, message: error.message, stack: error.stack?.slice(0, 2000) };
   Storage.setItemSync(KEY, JSON.stringify([entry, ...recentErrors()].slice(0, MAX_ERRORS)));
 }
+
+export function clearErrors(): void {
+  Storage.removeItemSync(KEY);
+}
