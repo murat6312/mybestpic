@@ -101,5 +101,10 @@
   },
   "common": {
     "cancel": "Cancel"
+  },
+  "errorScreen": {
+    "title": "Something went wrong",
+    "body": "Golden Frame ran into an unexpected problem. Your frames and saved photos are safe. Try again; if it keeps happening, restart the app.",
+    "retry": "Try again"
   }
 }

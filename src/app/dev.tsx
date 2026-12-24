@@ -27,6 +27,8 @@ function DevTools() {
   const [analysis, setAnalysis] = useState<VideoAnalysis | null>(null);
   const [cards, setCards] = useState<Card[]>([]);
   const [log, setLog] = useState<string[]>([]);
+  const [broken, setBroken] = useState(false);
+  if (broken) throw new Error('Deliberate render error from the developer screen');
 
   const append = (line: string) => {
     console.log(`[dev] ${line}`);
@@ -98,6 +100,7 @@ function DevTools() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Button title="Load videos" onPress={loadVideos} />
+      <Button title="Throw a render error" onPress={() => setBroken(true)} />
       {videos.map((v) => (
         <Pressable key={v.id} onPress={() => run(v.id)} style={styles.row}>
           <Text>{v.filename ?? v.id} ({Math.round((v.duration ?? 0) / 1000)}s)</Text>

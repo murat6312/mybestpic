@@ -101,5 +101,10 @@
   },
   "common": {
     "cancel": "Vazgeç"
+  },
+  "errorScreen": {
+    "title": "Bir şey ters gitti",
+    "body": "Golden Frame beklenmedik bir sorunla karşılaştı. Kareleriniz ve kaydettiğiniz fotoğraflar yerinde. Yeniden deneyin; sürerse uygulamayı kapatıp açın.",
+    "retry": "Yeniden dene"
   }
 }

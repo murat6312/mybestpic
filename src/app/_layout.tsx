@@ -6,7 +6,11 @@ import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { catchUp } from '../features/analysis/catchUp';
+import { ErrorScreen } from '../features/errors/ErrorScreen';
 import { colors } from '../theme';
+
+/** expo-router renders this when any screen throws while rendering. */
+export { ErrorScreen as ErrorBoundary };
 
 export default function RootLayout() {
   useEffect(() => {
