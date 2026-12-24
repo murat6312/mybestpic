@@ -54,3 +54,18 @@ Manual end-to-end tests on the Android emulator (API 36, x86_64, software video 
 - Real phone videos: HDR / Dolby Vision, 4K60, long clips, iCloud-only videos
 - Notification delivery at 20:30 on a real day (logic verified with the scheduled alarm)
 - Score quality on real users' videos (planned weight tuning, v1.x)
+
+## 2026-12-24 — pre-release fixes (release build, emulator API 36, Turkish UI)
+
+| Check | Result |
+|---|---|
+| New id `com.mehmetmetintekin.videodankare` installs and runs | pass |
+| Package flags have no ALLOW_BACKUP; `bmgr backupnow` → "Backup is not allowed" | pass |
+| Process force-stopped twice while the newest video is analysed → next launch marks it "could not be read · Try again", the other 3 videos are analysed | pass |
+| Try again on that video → analysed again, 5 frames | pass |
+| Digest for 2020–2024 clips says "from your videos", not "today's"; tapping opens the deck | pass |
+| Skipped frames' cards deleted two days later (space used 1.4 MB → 1.0 MB) | pass |
+| Delete analysis data → 0.0 MB, home shows "No frames yet", videos are not analysed again | pass |
+| Empty home and "looking through your videos" states | pass |
+| Found and fixed: two catch-ups finishing together ran the clean-up twice → "cannot start a transaction within a transaction" (b5e993d) | fixed, unit test |
+| Error screen | not run on the emulator (the trigger exists only in development builds) |
