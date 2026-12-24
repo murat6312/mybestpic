@@ -77,7 +77,7 @@
     "accessLimited": "Selected videos only",
     "accessNone": "Not allowed",
     "clear": "Delete analysis data",
-    "privacy": "Videos are checked on this phone; your videos and frames are never sent anywhere. On Android, Google's face detection component (ML Kit) may send Google technical data without any images, such as device details and errors.",
+    "privacy": "Videos are checked on this phone; your videos and frames are never sent anywhere. On Android, Google's face detection component (ML Kit) may send Google technical data without any images, such as device details, errors and an identifier for this installation.",
     "clearHint": "Deletes the frames found and the face measurements from this phone. Photos you saved to your gallery stay.",
     "storage": "Space used: %{size} MB",
     "clearConfirmTitle": "Delete analysis data?",

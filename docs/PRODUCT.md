@@ -32,4 +32,4 @@ Cloud processing, accounts, server, ads, analytics SDKs, a trained "beauty" mode
 
 - Frames are ranked within one clip; "best" means the best pose and moment, not a beauty score. Never show a numeric beauty rating.
 - Every feature ships on Android and iOS.
-- Videos and frames never leave the device. On Android, ML Kit sends Google technical usage data (device details, errors, no images); the in-app privacy texts say so.
+- Videos and frames never leave the device. On Android, ML Kit sends Google technical usage data (device details, errors, a per-installation identifier, no images); the in-app privacy texts say so.

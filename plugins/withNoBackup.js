@@ -7,7 +7,10 @@ const fs = require('fs');
 const path = require('path');
 const { withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
 
-const DOMAINS = ['root', 'file', 'database', 'sharedpref', 'external'];
+const DOMAINS = [
+  'root', 'file', 'database', 'sharedpref', 'external',
+  'device_root', 'device_file', 'device_database', 'device_sharedpref',
+];
 const excludes = DOMAINS.map((d) => `    <exclude domain="${d}" path="." />`).join('\n');
 const RULES = `<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
