@@ -57,3 +57,6 @@ test-videos/
 # native build output of local modules
 modules/*/android/build/
 modules/*/android/.cxx/
+
+# EAS local credentials (keystore passwords)
+credentials.json
