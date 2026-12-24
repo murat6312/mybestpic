@@ -83,6 +83,19 @@ export function db(): SQLite.SQLiteDatabase {
   return database;
 }
 
+let lastTransaction: Promise<unknown> = Promise.resolve();
+
+/**
+ * SQLite allows one transaction per connection. Catch-up, clean-up and the analysis queue can
+ * overlap (app start and returning to the foreground both catch up), so transactions run one by one.
+ */
+function transaction(work: (conn: SQLite.SQLiteDatabase) => Promise<void>): Promise<void> {
+  const conn = db();
+  const next = lastTransaction.then(() => conn.withTransactionAsync(() => work(conn)));
+  lastTransaction = next.catch(() => {});
+  return next;
+}
+
 export async function upsertVideo(
   assetId: string,
   createdAt: number,
@@ -113,16 +126,15 @@ export async function saveCandidates(
   scoringVersion: number,
   candidates: { timeMs: number; score: number; cardPath: string; features: unknown }[],
 ): Promise<void> {
-  const conn = db();
-  await conn.withTransactionAsync(async () => {
-    await conn.runAsync('DELETE FROM candidates WHERE asset_id = ?', assetId);
+  await transaction(async (tx) => {
+    await tx.runAsync('DELETE FROM candidates WHERE asset_id = ?', assetId);
     for (const [rank, c] of candidates.entries()) {
-      await conn.runAsync(
+      await tx.runAsync(
         'INSERT INTO candidates (asset_id, time_ms, score, rank, card_path, features_json) VALUES (?, ?, ?, ?, ?, ?)',
         assetId, Math.round(c.timeMs), c.score, rank, c.cardPath, JSON.stringify(c.features),
       );
     }
-    await conn.runAsync(
+    await tx.runAsync(
       "UPDATE videos SET status = 'done', analyzed_at = ?, scoring_version = ? WHERE asset_id = ?",
       Date.now(), scoringVersion, assetId,
     );
@@ -243,9 +255,9 @@ export async function expireAnalyses(before: number): Promise<string[]> {
     `SELECT card_path FROM candidates WHERE id IN (${unreviewed})`,
     before,
   );
-  await conn.withTransactionAsync(async () => {
-    await conn.runAsync(`DELETE FROM candidates WHERE id IN (${unreviewed})`, before);
-    await conn.runAsync("UPDATE videos SET status = 'cleared' WHERE status = 'done' AND analyzed_at < ?", before);
+  await transaction(async (tx) => {
+    await tx.runAsync(`DELETE FROM candidates WHERE id IN (${unreviewed})`, before);
+    await tx.runAsync("UPDATE videos SET status = 'cleared' WHERE status = 'done' AND analyzed_at < ?", before);
   });
   return rows.map((r) => r.card_path);
 }
@@ -270,10 +282,9 @@ export async function pickedCopies(): Promise<string[]> {
 
 /** Forgets every frame, face measurement and decision. Videos stay as 'cleared' so they are not analysed again. */
 export async function clearAnalyses(): Promise<void> {
-  const conn = db();
-  await conn.withTransactionAsync(async () => {
-    await conn.runAsync('DELETE FROM swipes');
-    await conn.runAsync('DELETE FROM candidates');
-    await conn.runAsync("UPDATE videos SET status = 'cleared'");
+  await transaction(async (tx) => {
+    await tx.runAsync('DELETE FROM swipes');
+    await tx.runAsync('DELETE FROM candidates');
+    await tx.runAsync("UPDATE videos SET status = 'cleared'");
   });
 }

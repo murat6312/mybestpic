@@ -93,3 +93,11 @@ it('clears all analysis data without analysing the same videos again', async () 
   await upsertVideo('content://v/1', NOW, 5000);
   expect(await queuedVideos()).toEqual([]);
 });
+
+it('survives two catch-ups cleaning up at the same time', async () => {
+  // App start and returning to the foreground both run a catch-up; they finish together.
+  await analysed('content://v/old', ['stale.jpg'], 31);
+  await analysed('content://v/other', ['other.jpg'], 31);
+  await expect(Promise.all([cleanUp(NOW), cleanUp(NOW), clearAnalysisData()])).resolves.toBeDefined();
+  expect(mockDisk.size).toBe(0);
+});
