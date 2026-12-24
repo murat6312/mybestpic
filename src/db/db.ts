@@ -2,7 +2,8 @@ import * as SQLite from 'expo-sqlite';
 
 /** Local store for analysis results and swipe decisions. Frames themselves live on disk. */
 
-export type VideoStatus = 'queued' | 'analyzing' | 'done' | 'failed';
+/** cleared: analysis data was deleted (30 days old or by the user); kept so the video is not analysed again. */
+export type VideoStatus = 'queued' | 'analyzing' | 'done' | 'failed' | 'cleared';
 
 export type CandidateRow = {
   id: number;
@@ -145,6 +146,7 @@ export async function listVideos(): Promise<VideoRow[]> {
     FROM videos v
     LEFT JOIN candidates c ON c.asset_id = v.asset_id
     LEFT JOIN swipes s ON s.candidate_id = c.id
+    WHERE v.status != 'cleared'
     GROUP BY v.asset_id
     ORDER BY v.created_at DESC`);
 }
@@ -200,4 +202,62 @@ export async function savedFrames(): Promise<{ saved_asset_id: string; card_path
      WHERE s.decision = 'right' AND s.saved_asset_id IS NOT NULL
      ORDER BY s.created_at DESC`,
   );
+}
+
+/** Skipped before `before`: their cards can go. Rows stay (without the card) for learning later. */
+export async function dropSkippedCards(before: number): Promise<string[]> {
+  const conn = db();
+  const skipped = `SELECT candidate_id FROM swipes WHERE decision = 'left' AND created_at < ?`;
+  const rows = await conn.getAllAsync<{ card_path: string }>(
+    `SELECT card_path FROM candidates WHERE card_path != '' AND id IN (${skipped})`,
+    before,
+  );
+  await conn.runAsync(`UPDATE candidates SET card_path = '' WHERE id IN (${skipped})`, before);
+  return rows.map((r) => r.card_path);
+}
+
+/** Drops unreviewed frames of videos analysed before `before` and hides those videos. Returns the cards. */
+export async function expireAnalyses(before: number): Promise<string[]> {
+  const conn = db();
+  const unreviewed = `SELECT c.id FROM candidates c
+    JOIN videos v ON v.asset_id = c.asset_id
+    LEFT JOIN swipes s ON s.candidate_id = c.id
+    WHERE s.id IS NULL AND v.status = 'done' AND v.analyzed_at < ?`;
+  const rows = await conn.getAllAsync<{ card_path: string }>(
+    `SELECT card_path FROM candidates WHERE id IN (${unreviewed})`,
+    before,
+  );
+  await conn.withTransactionAsync(async () => {
+    await conn.runAsync(`DELETE FROM candidates WHERE id IN (${unreviewed})`, before);
+    await conn.runAsync("UPDATE videos SET status = 'cleared' WHERE status = 'done' AND analyzed_at < ?", before);
+  });
+  return rows.map((r) => r.card_path);
+}
+
+/** Copies of picked videos (file://) whose analysis is over and whose frames were reviewed before `before`. */
+export async function finishedCopies(before: number): Promise<string[]> {
+  const rows = await db().getAllAsync<{ asset_id: string }>(
+    `SELECT v.asset_id FROM videos v
+     WHERE v.asset_id LIKE 'file:%' AND v.status NOT IN ('queued', 'analyzing')
+       AND NOT EXISTS (
+         SELECT 1 FROM candidates c LEFT JOIN swipes s ON s.candidate_id = c.id
+         WHERE c.asset_id = v.asset_id AND (s.id IS NULL OR s.created_at >= ?))`,
+    before,
+  );
+  return rows.map((r) => r.asset_id);
+}
+
+export async function pickedCopies(): Promise<string[]> {
+  const rows = await db().getAllAsync<{ asset_id: string }>("SELECT asset_id FROM videos WHERE asset_id LIKE 'file:%'");
+  return rows.map((r) => r.asset_id);
+}
+
+/** Forgets every frame, face measurement and decision. Videos stay as 'cleared' so they are not analysed again. */
+export async function clearAnalyses(): Promise<void> {
+  const conn = db();
+  await conn.withTransactionAsync(async () => {
+    await conn.runAsync('DELETE FROM swipes');
+    await conn.runAsync('DELETE FROM candidates');
+    await conn.runAsync("UPDATE videos SET status = 'cleared'");
+  });
 }

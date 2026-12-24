@@ -54,8 +54,13 @@
     "accessAll": "All videos",
     "accessLimited": "Selected videos only",
     "accessNone": "Not allowed",
-    "clear": "Clear analysis data",
-    "privacy": "Videos are analysed on this phone and never uploaded."
+    "clear": "Delete analysis data",
+    "privacy": "Videos are analysed on this phone and never uploaded.",
+    "clearHint": "Deletes the frames found and the face measurements from this phone. Photos you saved to your gallery stay.",
+    "storage": "Space used: %{size} MB",
+    "clearConfirmTitle": "Delete analysis data?",
+    "clearConfirmBody": "All frames found so far and their face measurements are deleted. This cannot be undone. Photos saved to your gallery are not deleted, and videos you record from now on are still checked.",
+    "clearConfirm": "Delete"
   },
   "notification": {
     "title": "Your best moments are ready",
@@ -67,5 +72,8 @@
       "one": "We picked 1 great frame from yesterday's videos.",
       "other": "We picked %{count} great frames from yesterday's videos."
     }
+  },
+  "common": {
+    "cancel": "Cancel"
   }
 }

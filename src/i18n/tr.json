@@ -54,8 +54,13 @@
     "accessAll": "Tüm videolar",
     "accessLimited": "Yalnızca seçilen videolar",
     "accessNone": "İzin verilmedi",
-    "clear": "Analiz verilerini temizle",
-    "privacy": "Videolar bu telefonda analiz edilir ve asla yüklenmez."
+    "clear": "Analiz verilerini sil",
+    "privacy": "Videolar bu telefonda analiz edilir ve asla yüklenmez.",
+    "clearHint": "Bulunan kareleri ve yüz ölçümlerini bu telefondan siler. Galerinize kaydettiğiniz fotoğraflar yerinde kalır.",
+    "storage": "Kapladığı alan: %{size} MB",
+    "clearConfirmTitle": "Analiz verileri silinsin mi?",
+    "clearConfirmBody": "Şimdiye kadar bulunan bütün kareler ve yüz ölçümleri silinir. Bu geri alınamaz. Galerinize kaydettiğiniz fotoğraflar silinmez; bundan sonra çektiğiniz videolar yine incelenir.",
+    "clearConfirm": "Sil"
   },
   "notification": {
     "title": "En iyi anlarınız hazır",
@@ -67,5 +72,8 @@
       "one": "Dünkü videolarınızdan 1 harika kare seçtik.",
       "other": "Dünkü videolarınızdan %{count} harika kare seçtik."
     }
+  },
+  "common": {
+    "cancel": "Vazgeç"
   }
 }

@@ -1,0 +1,95 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- jest mocks need require */
+/** The app's own files (cards, picker copies) against a real SQLite database and a fake disk. */
+jest.mock('expo-sqlite', () => require('../../test/fakeSqlite'));
+jest.mock('expo-file-system', () => require('../../test/fakeFileSystem'));
+jest.mock('../../../modules/frame-analyzer', () => ({ __esModule: true, default: { cardsDirectory: 'file:///cards/' } }));
+
+// eslint-disable-next-line import/first
+import { db, deck, listVideos, queuedVideos, recordSwipe, saveCandidates, upsertVideo } from '../../db/db';
+// eslint-disable-next-line import/first
+import { disk as mockDisk } from '../../test/fakeFileSystem';
+// eslint-disable-next-line import/first
+import { cleanUp, clearAnalysisData, storageUsed } from './cleanup';
+
+const DAY = 24 * 60 * 60 * 1000;
+const NOW = Date.UTC(2026, 11, 24, 12);
+const card = (name: string) => `file:///cards/${name}`;
+
+/** A video analysed `analysedDaysAgo` days ago with one card per name. */
+async function analysed(assetId: string, cards: string[], analysedDaysAgo = 0) {
+  await upsertVideo(assetId, NOW - 400 * DAY, 5000);
+  jest.setSystemTime(NOW - analysedDaysAgo * DAY);
+  await saveCandidates(assetId, 1, cards.map((cardPath, i) => ({ timeMs: i * 1000, score: 1, cardPath, features: {} })));
+  for (const name of cards) mockDisk.set(card(name), 200_000);
+  jest.setSystemTime(NOW);
+}
+
+async function swipe(cardPath: string, decision: 'left' | 'right', daysAgo: number) {
+  const row = (await deck()).find((c) => c.card_path === cardPath)!;
+  jest.setSystemTime(NOW - daysAgo * DAY);
+  await recordSwipe(row.id, decision, 0, 100, decision === 'right' ? 'gallery-1' : null);
+  jest.setSystemTime(NOW);
+}
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: NOW });
+  db().execSync('DELETE FROM swipes; DELETE FROM candidates; DELETE FROM videos;');
+  mockDisk.clear();
+});
+afterEach(() => jest.useRealTimers());
+
+it('deletes the card of a frame skipped more than a day ago, keeps recent skips and kept frames', async () => {
+  await analysed('content://v/1', ['old-skip.jpg', 'new-skip.jpg', 'kept.jpg', 'waiting.jpg']);
+  await swipe('old-skip.jpg', 'left', 2);
+  await swipe('new-skip.jpg', 'left', 0);
+  await swipe('kept.jpg', 'right', 2);
+
+  await cleanUp(NOW);
+
+  expect([...mockDisk.keys()].sort()).toEqual([card('kept.jpg'), card('new-skip.jpg'), card('waiting.jpg')]);
+});
+
+it('drops frames nobody reviewed within 30 days and hides their video', async () => {
+  await analysed('content://v/old', ['stale.jpg'], 31);
+  await analysed('content://v/new', ['fresh.jpg'], 29);
+
+  await cleanUp(NOW);
+
+  expect([...mockDisk.keys()]).toEqual([card('fresh.jpg')]);
+  expect((await deck()).map((c) => c.card_path)).toEqual(['fresh.jpg']);
+  expect((await listVideos()).map((v) => v.asset_id)).toEqual(['content://v/new']);
+});
+
+it('deletes the copy of a picked video once its frames are all reviewed', async () => {
+  const done = 'file:///cache/ImagePicker/done.mp4';
+  const waiting = 'file:///cache/ImagePicker/waiting.mp4';
+  mockDisk.set(done, 30_000_000);
+  mockDisk.set(waiting, 30_000_000);
+  await analysed(done, ['a.jpg']);
+  await analysed(waiting, ['b.jpg']);
+  await swipe('a.jpg', 'right', 2);
+
+  await cleanUp(NOW);
+
+  expect(mockDisk.has(done)).toBe(false);
+  expect(mockDisk.has(waiting)).toBe(true);
+});
+
+it('clears all analysis data without analysing the same videos again', async () => {
+  const picked = 'file:///cache/ImagePicker/p.mp4';
+  mockDisk.set(picked, 30_000_000);
+  await analysed('content://v/1', ['a.jpg', 'b.jpg']);
+  await analysed(picked, ['c.jpg']);
+  await swipe('a.jpg', 'right', 0);
+  mockDisk.set(card('orphan.jpg'), 100);
+  expect(await storageUsed()).toBe(30_000_000 + 3 * 200_000 + 100);
+
+  await clearAnalysisData();
+
+  expect(mockDisk.size).toBe(0);
+  expect(await storageUsed()).toBe(0);
+  expect(await deck()).toEqual([]);
+  expect(await listVideos()).toEqual([]);
+  await upsertVideo('content://v/1', NOW, 5000);
+  expect(await queuedVideos()).toEqual([]);
+});

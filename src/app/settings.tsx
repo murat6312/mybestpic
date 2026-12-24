@@ -1,13 +1,15 @@
 import * as MediaLibrary from 'expo-media-library';
 import { Link, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { registerBackgroundScan, unregisterBackgroundScan } from '../features/analysis/background';
 import { catchUp } from '../features/analysis/catchUp';
+import { useProgress } from '../features/analysis/progressStore';
 import { videoAccess, type Access } from '../features/library/library';
-import { disableNotifications, enableNotifications, notificationsEnabled } from '../features/notify/notify';
-import { t } from '../i18n/i18n';
+import { cancelPendingDigest, disableNotifications, enableNotifications, notificationsEnabled } from '../features/notify/notify';
+import { clearAnalysisData, storageUsed } from '../features/storage/cleanup';
+import { i18n, t } from '../i18n/i18n';
 import { colors, spacing } from '../theme';
 
 const ACCESS_LABEL: Record<Access, string> = {
@@ -19,10 +21,13 @@ const ACCESS_LABEL: Record<Access, string> = {
 export default function Settings() {
   const [notify, setNotify] = useState(notificationsEnabled());
   const [access, setAccess] = useState<Access | null>(null);
+  const [usedBytes, setUsedBytes] = useState<number | null>(null);
+  const analysing = useProgress((state) => state.running);
 
   useFocusEffect(
     useCallback(() => {
       videoAccess().then(setAccess);
+      storageUsed().then(setUsedBytes);
     }, []),
   );
 
@@ -45,6 +50,21 @@ export default function Settings() {
     await catchUp();
   }
 
+  function confirmClear() {
+    Alert.alert(t('settings.clearConfirmTitle'), t('settings.clearConfirmBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('settings.clearConfirm'),
+        style: 'destructive',
+        onPress: async () => {
+          await clearAnalysisData();
+          await cancelPendingDigest();
+          setUsedBytes(await storageUsed());
+        },
+      },
+    ]);
+  }
+
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: t('settings.title') }} />
@@ -64,6 +84,17 @@ export default function Settings() {
       <Link href="/saved" style={[styles.card, styles.label]}>
         {t('saved.title')}
       </Link>
+      <Pressable style={styles.card} onPress={confirmClear} disabled={analysing} accessibilityRole="button">
+        <Text style={[styles.label, styles.danger, analysing && styles.dimmed]}>{t('settings.clear')}</Text>
+        <Text style={styles.hint}>{t('settings.clearHint')}</Text>
+        {usedBytes != null && (
+          <Text style={styles.hint}>
+            {t('settings.storage', {
+              size: (usedBytes / 1e6).toLocaleString(i18n.locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }),
+            })}
+          </Text>
+        )}
+      </Pressable>
       <Text style={styles.privacy}>{t('settings.privacy')}</Text>
     </View>
   );
@@ -76,5 +107,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   label: { fontSize: 16, fontWeight: '600', color: colors.text },
   hint: { color: colors.muted },
+  danger: { color: colors.skip },
+  dimmed: { opacity: 0.5 },
   privacy: { color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
 });
