@@ -12,7 +12,11 @@ You recorded a video instead of taking photos. Golden Frame scans your own galle
 
 | Proactive notification | Saved frames | Settings |
 |---|---|---|
-| ![Notification](docs/screenshots/notification.png) | ![Saved](docs/screenshots/saved.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Notification](docs/screenshots/notification-tr.png) | ![Saved](docs/screenshots/saved.png) | ![Settings](docs/screenshots/settings.png) |
+
+| Video states (Turkish UI) | Nothing to review | Delete analysis data |
+|---|---|---|
+| ![Video states](docs/screenshots/home-states-tr.png) | ![Empty home](docs/screenshots/home-empty-tr.png) | ![Delete analysis data](docs/screenshots/clear-data-tr.png) |
 
 Screenshots were taken on the Android emulator with free stock footage from [Mixkit](https://mixkit.co/) used as gallery videos.
 
