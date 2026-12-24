@@ -39,6 +39,8 @@ async function run(): Promise<number> {
       progress.set({ running: true, videoIndex: index + 1, videoTotal: queue.length, framesDone: 0, framesTotal: 0 });
       try {
         await startAnalysis(assetId);
+        // Lets the home list show this video as being checked rather than waiting.
+        useProgress.getState().set({ revision: useProgress.getState().revision + 1 });
         const analysis = await analyzeVideo(assetId);
         const candidates = [];
         for (const best of analysis.best) {
