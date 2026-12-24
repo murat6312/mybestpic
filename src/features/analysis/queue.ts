@@ -1,11 +1,13 @@
 import FrameAnalyzer from '../../../modules/frame-analyzer';
-import { queuedVideos, saveCandidates, setVideoStatus } from '../../db/db';
+import { giveUpInterrupted, queuedVideos, saveCandidates, setVideoStatus, startAnalysis } from '../../db/db';
 import { analyzeVideo } from './analyzeVideo';
 import { useProgress } from './progressStore';
 
 /** Bump when scoring changes so old results can be recomputed later. */
 export const SCORING_VERSION = 1;
 const CARD_MAX_SIDE = 1080;
+/** A video that kills the app this many times (corrupt file, out of memory) is skipped. */
+const MAX_ATTEMPTS = 2;
 
 let running: Promise<number> | null = null;
 
@@ -24,6 +26,7 @@ export function processQueue(): Promise<number> {
 
 async function run(): Promise<number> {
   const progress = useProgress.getState();
+  await giveUpInterrupted(MAX_ATTEMPTS);
   const queue = await queuedVideos();
   if (!queue.length) return 0;
 
@@ -35,7 +38,7 @@ async function run(): Promise<number> {
     for (const [index, { asset_id: assetId }] of queue.entries()) {
       progress.set({ running: true, videoIndex: index + 1, videoTotal: queue.length, framesDone: 0, framesTotal: 0 });
       try {
-        await setVideoStatus(assetId, 'analyzing');
+        await startAnalysis(assetId);
         const analysis = await analyzeVideo(assetId);
         const candidates = [];
         for (const best of analysis.best) {

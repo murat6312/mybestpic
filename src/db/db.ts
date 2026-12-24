@@ -28,6 +28,19 @@ export type VideoRow = {
 
 let database: SQLite.SQLiteDatabase | null = null;
 
+/** Schema changes after the first one. Entry N moves the database from user_version N to N + 1. */
+const MIGRATIONS = [
+  // Interrupted analyses (the process died) per video, so a video that crashes the app is not retried forever.
+  'ALTER TABLE videos ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;',
+];
+
+function migrate(conn: SQLite.SQLiteDatabase): void {
+  const version = conn.getFirstSync<{ user_version: number }>('PRAGMA user_version')?.user_version ?? 0;
+  for (let v = version; v < MIGRATIONS.length; v++) {
+    conn.execSync(`${MIGRATIONS[v]} PRAGMA user_version = ${v + 1};`);
+  }
+}
+
 export function db(): SQLite.SQLiteDatabase {
   if (!database) {
     database = SQLite.openDatabaseSync('mybestpic.db');
@@ -61,6 +74,7 @@ export function db(): SQLite.SQLiteDatabase {
         saved_asset_id TEXT
       );
     `);
+    migrate(database);
   }
   return database;
 }
@@ -96,6 +110,25 @@ export async function saveCandidates(
       Date.now(), scoringVersion, assetId,
     );
   });
+}
+
+/** Marks the start of an analysis; the count survives if the process dies during it. */
+export async function startAnalysis(assetId: string): Promise<void> {
+  await db().runAsync(
+    "UPDATE videos SET status = 'analyzing', attempts = attempts + 1 WHERE asset_id = ?",
+    assetId,
+  );
+}
+
+/**
+ * Before a queue run nothing is being analysed, so 'analyzing' means the process died mid-video.
+ * Videos that did so maxAttempts times are given up on.
+ */
+export async function giveUpInterrupted(maxAttempts: number): Promise<void> {
+  await db().runAsync(
+    "UPDATE videos SET status = 'failed' WHERE status = 'analyzing' AND attempts >= ?",
+    maxAttempts,
+  );
 }
 
 export async function queuedVideos(): Promise<{ asset_id: string }[]> {
