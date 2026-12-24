@@ -39,7 +39,9 @@ flowchart LR
    - Both: face sharpness (Laplacian variance) and exposure on the face crop.
 4. **Rank within the clip.** Explicit portrait criteria with weights; hard filters drop closed eyes, turned heads and heavy blur; near-duplicates are removed. A second pass decodes exact frames around the strongest candidates.
 5. **Swipe.** The card is cropped around the scored face. Right saves the full-resolution frame to `Pictures/Golden Frame` with the video's capture date (EXIF `DateTimeOriginal` + offset on Android, `PHAsset.creationDate` on iOS), so it sorts next to the video. A keep only counts once the photo is really saved. Left skips and can be undone. Every decision is stored locally for the planned personal ranker.
-6. **Evening digest.** A background task looks for new videos (Android: about hourly; iOS: when the system schedules processing, usually overnight). Frames found during the day are announced in one notification at 20:30, when people are back home and have time to look; new finds refresh the pending notification, and it is cancelled if the user has already reviewed everything. Finds after 22:00 wait until 09:00. At most one notification a day; tapping it opens the deck.
+6. **Evening digest.** A background task looks for new videos (Android: about hourly; iOS: when the system schedules processing, usually overnight). Frames found during the day are announced in one notification at 20:30, when people are back home and have time to look; new finds refresh the pending notification, and it is cancelled if the user has already reviewed everything. Finds after 22:00 wait until 09:00. At most one notification a day; tapping it opens the deck. The count covers only frames found since the previous digest, and the wording follows the recording days (today's, yesterday's, or just "your videos" for older or mixed clips).
+7. **Robustness.** Each video shows its state on the home screen: waiting, checking, could not be read (with Try again), too short (under 1.5 s) or too long (over 10 minutes). A video that kills the app twice mid-analysis is skipped instead of being retried on every launch. A screen that throws while rendering shows a "Something went wrong" screen with Try again; the last five errors stay on the phone only.
+8. **Storage and privacy.** Cards of skipped frames are deleted a day after the skip, unreviewed frames 30 days after the analysis, and picker copies once their frames are reviewed. Settings shows the space used and can delete all analysis data (gallery photos stay). Android backup and device-to-device transfer exclude all app data.
 
 ### Ranking roadmap
 
@@ -58,6 +60,10 @@ src/features/scoring/     pure scoring + tests
 src/features/library/     permissions, library scan with cursors, system picker
 src/features/notify/      notification permission and quiet-hours scheduling
 src/features/deck/        swipe card (Gesture Handler + Reanimated 4), card file resolution
+src/features/storage/     clean-up of cards and picker copies, Delete analysis data
+src/features/errors/      error screen and the on-phone error log
+src/test/                 SQLite (Node built-in) and file-system stand-ins for unit tests
+plugins/                  config plugin: no Android backup or device transfer
 src/db/                   expo-sqlite schema and queries
 src/i18n/                 English and Turkish strings
 modules/frame-analyzer/   local Expo module: Kotlin (android/) and Swift (ios/)
@@ -66,13 +72,13 @@ docs/PRODUCT.md           frozen v1 scope
 
 ## Build and run
 
-Requirements: Node 24, Android SDK, JDK from Android Studio. iOS builds run on EAS (no Mac needed).
+Requirements: Node 24 (the unit tests use its built-in SQLite), Android SDK, JDK from Android Studio. iOS builds run on EAS (no Mac needed).
 
 ```bash
 npm install
 npx expo run:android      # development build on an emulator or device
 npm start                 # Metro for the development build
-npm test                  # unit tests (scoring, sampling plan, scheduling)
+npm test                  # unit tests (scoring, sampling, queue, clean-up, digest, scheduling)
 npm run typecheck && npm run lint
 npx eas-cli build -p ios --profile ios-simulator   # cloud compile check for the Swift module
 node scripts/make-icons.js assets                  # regenerate app, adaptive, splash and notification icons
