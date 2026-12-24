@@ -8,7 +8,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.murattekin.goldenframe",
+      "bundleIdentifier": "com.mehmetmetintekin.videodankare",
       "supportsTablet": false,
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
@@ -19,7 +19,7 @@
       }
     },
     "android": {
-      "package": "com.murattekin.goldenframe",
+      "package": "com.mehmetmetintekin.videodankare",
       "adaptiveIcon": {
         "backgroundColor": "#4F46E5",
         "foregroundImage": "./assets/android-icon-foreground.png",
