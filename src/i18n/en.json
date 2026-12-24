@@ -2,7 +2,7 @@
   "onboarding": {
     "title": "Your best shots are hiding in your videos",
     "body": "Golden Frame looks through the videos on your phone and finds the frames where you look your best. Swipe right to keep one as a full-quality photo.",
-    "privacy": "Everything happens on your phone. Your videos never leave it.",
+    "privacy": "Your videos are checked on this phone. Your videos and frames are never sent anywhere.",
     "allowVideos": "Allow access to videos",
     "pickInstead": "Pick videos manually instead",
     "notifyTitle": "Get your best moments automatically?",
@@ -77,7 +77,7 @@
     "accessLimited": "Selected videos only",
     "accessNone": "Not allowed",
     "clear": "Delete analysis data",
-    "privacy": "Videos are analysed on this phone and never uploaded.",
+    "privacy": "Videos are checked on this phone; your videos and frames are never sent anywhere. On Android, Google's face detection component (ML Kit) may send Google technical data without any images, such as device details and errors.",
     "clearHint": "Deletes the frames found and the face measurements from this phone. Photos you saved to your gallery stay.",
     "storage": "Space used: %{size} MB",
     "clearConfirmTitle": "Delete analysis data?",

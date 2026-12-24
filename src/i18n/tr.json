@@ -2,7 +2,7 @@
   "onboarding": {
     "title": "En güzel kareleriniz videolarınızda saklı",
     "body": "Golden Frame telefonunuzdaki videolara bakar ve en güzel göründüğünüz kareleri bulur. Birini tam kaliteli fotoğraf olarak saklamak için sağa kaydırın.",
-    "privacy": "Her şey telefonunuzda olur. Videolarınız telefonunuzdan çıkmaz.",
+    "privacy": "Videolarınız bu telefonda incelenir. Videolarınız ve kareleriniz hiçbir yere gönderilmez.",
     "allowVideos": "Videolara erişime izin ver",
     "pickInstead": "Bunun yerine videoları kendim seçeyim",
     "notifyTitle": "En iyi anlarınız otomatik gelsin mi?",
@@ -77,7 +77,7 @@
     "accessLimited": "Yalnızca seçilen videolar",
     "accessNone": "İzin verilmedi",
     "clear": "Analiz verilerini sil",
-    "privacy": "Videolar bu telefonda analiz edilir ve asla yüklenmez.",
+    "privacy": "Videolar bu telefonda incelenir; videolarınız ve kareleriniz hiçbir yere gönderilmez. Android'de Google'ın yüz bulma bileşeni (ML Kit), Google'a görüntü içermeyen teknik bilgi (cihaz bilgisi, hatalar) gönderebilir.",
     "clearHint": "Bulunan kareleri ve yüz ölçümlerini bu telefondan siler. Galerinize kaydettiğiniz fotoğraflar yerinde kalır.",
     "storage": "Kapladığı alan: %{size} MB",
     "clearConfirmTitle": "Analiz verileri silinsin mi?",

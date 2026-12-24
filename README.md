@@ -2,7 +2,7 @@
 
 You recorded a video instead of taking photos. Golden Frame scans your own gallery videos **on the device**, finds the frames where you look your best and lets you keep them as full-resolution photos with a swipe. On days you record videos it can tell you that your best moments are ready, so you never have to remember to open it.
 
-> Store title: "Golden Frame: Video to Photo". Cross-platform (Android + iOS), React Native + Expo SDK 57, TypeScript. No backend: videos never leave the phone.
+> Store title: "Golden Frame: Video to Photo". Cross-platform (Android + iOS), React Native + Expo SDK 57, TypeScript. No backend: videos and frames never leave the phone (on Android, ML Kit sends Google technical usage data without images).
 
 ## Screenshots
 
