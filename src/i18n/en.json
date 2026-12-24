@@ -20,7 +20,6 @@
     "scanNew": "Find new videos",
     "pick": "Pick a video",
     "analyzing": "Looking for your best frames… %{done}/%{total}",
-    "empty": "No videos analysed yet. Find new videos or pick one.",
     "noFaces": "No clear face found",
     "frames": {
       "one": "1 frame",
@@ -37,6 +36,20 @@
       "failedPicked": "This video could not be read. Try picking it again.",
       "too_short": "Too short: videos under 1.5 seconds are not checked.",
       "too_long": "Too long: videos over 10 minutes are not checked."
+    },
+    "emptyState": {
+      "noVideos": {
+        "title": "No frames yet",
+        "body": "Pick a video below and we will find the frames where you look your best."
+      },
+      "searching": {
+        "title": "Looking through your videos",
+        "body": "Your best frames will show up here as soon as they are ready."
+      },
+      "noneWaiting": {
+        "title": "You are all caught up",
+        "body": "Record new videos and their best frames will show up here."
+      }
     }
   },
   "deck": {

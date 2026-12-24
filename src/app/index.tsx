@@ -21,7 +21,7 @@ export default function Home() {
   const progress = useProgress();
   const [access, setAccess] = useState<Access | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
-  const [waiting, setWaiting] = useState(0);
+  const [waiting, setWaiting] = useState<number | null>(null);
 
   const reload = useCallback(async () => {
     setAccess(await videoAccess());
@@ -44,6 +44,8 @@ export default function Home() {
   );
 
   if (!isOnboarded()) return <Redirect href="/onboarding" />;
+  /** Nothing to review: say why and what to do next. */
+  const emptyState = progress.running ? 'searching' : rows.length ? 'noneWaiting' : 'noVideos';
 
   async function findNew() {
     await scanLibrary({ access: access ?? 'all' });
@@ -93,10 +95,21 @@ export default function Home() {
                 </Pressable>
               </View>
             )}
-            <View style={styles.hero}>
-              <Text style={styles.heroCount}>{t('home.readyCount', { count: waiting })}</Text>
-              <Button title={t('home.openDeck')} onPress={() => router.push('/deck')} disabled={!waiting} />
-            </View>
+            {waiting != null && (
+              <View style={styles.hero}>
+                {waiting ? (
+                  <>
+                    <Text style={styles.heroCount}>{t('home.readyCount', { count: waiting })}</Text>
+                    <Button title={t('home.openDeck')} onPress={() => router.push('/deck')} />
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.heroCount}>{t(`home.emptyState.${emptyState}.title`)}</Text>
+                    <Text style={styles.heroBody}>{t(`home.emptyState.${emptyState}.body`)}</Text>
+                  </>
+                )}
+              </View>
+            )}
             {progress.running && (
               <Text style={styles.progress}>
                 {t('home.analyzing', { done: progress.videoIndex, total: progress.videoTotal })}
@@ -113,7 +126,6 @@ export default function Home() {
                 <Button title={t('home.pick')} variant="secondary" onPress={pick} disabled={progress.running} />
               </View>
             </View>
-            {!rows.length && <Text style={styles.empty}>{t('home.empty')}</Text>}
           </View>
         }
         renderItem={({ item }) => (
@@ -167,10 +179,10 @@ const styles = StyleSheet.create({
   link: { color: colors.primary, fontWeight: '600' },
   hero: { backgroundColor: colors.surface, padding: spacing.lg, borderRadius: 18, gap: spacing.md },
   heroCount: { fontSize: 22, fontWeight: '700', color: colors.text },
+  heroBody: { color: colors.muted, fontSize: 16 },
   progress: { color: colors.muted },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1 },
-  empty: { color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
   row: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 14, padding: spacing.sm, gap: spacing.md, alignItems: 'center' },
   thumb: { width: 56, height: 72, borderRadius: 8 },
   thumbEmpty: { backgroundColor: colors.border },

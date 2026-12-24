@@ -20,7 +20,6 @@
     "scanNew": "Yeni videoları bul",
     "pick": "Video seç",
     "analyzing": "En iyi kareleriniz aranıyor… %{done}/%{total}",
-    "empty": "Henüz analiz edilen video yok. Yeni videoları bulun ya da bir video seçin.",
     "noFaces": "Net bir yüz bulunamadı",
     "frames": {
       "one": "1 kare",
@@ -37,6 +36,20 @@
       "failedPicked": "Bu video okunamadı. Videoyu yeniden seçmeyi deneyin.",
       "too_short": "Çok kısa: 1,5 saniyeden kısa videolara bakılmaz.",
       "too_long": "Çok uzun: 10 dakikadan uzun videolara bakılmaz."
+    },
+    "emptyState": {
+      "noVideos": {
+        "title": "Henüz kare yok",
+        "body": "Aşağıdan bir video seçin; en güzel göründüğünüz kareleri bulalım."
+      },
+      "searching": {
+        "title": "Videolarınıza bakılıyor",
+        "body": "En güzel kareleriniz hazır olunca burada görünecek."
+      },
+      "noneWaiting": {
+        "title": "Bekleyen kare yok",
+        "body": "Yeni videolar çektiğinizde en güzel kareleri burada bulacaksınız."
+      }
     }
   },
   "deck": {
