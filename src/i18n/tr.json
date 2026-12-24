@@ -73,13 +73,17 @@
   },
   "notification": {
     "title": "En iyi anlarınız hazır",
-    "body": {
+    "today": {
       "one": "Bugünkü videolarınızdan 1 harika kare seçtik.",
       "other": "Bugünkü videolarınızdan %{count} harika kare seçtik."
     },
-    "morningBody": {
+    "yesterday": {
       "one": "Dünkü videolarınızdan 1 harika kare seçtik.",
       "other": "Dünkü videolarınızdan %{count} harika kare seçtik."
+    },
+    "earlier": {
+      "one": "Videolarınızdan 1 harika kare seçtik.",
+      "other": "Videolarınızdan %{count} harika kare seçtik."
     }
   },
   "common": {

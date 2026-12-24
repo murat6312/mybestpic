@@ -2,15 +2,17 @@ import * as Notifications from 'expo-notifications';
 import Storage from 'expo-sqlite/kv-store';
 import { Platform } from 'react-native';
 
-import { pendingFramesSince } from '../../db/db';
+import { pendingDigest } from '../../db/db';
 import { t } from '../../i18n/i18n';
-import { canSchedule, deliveryTime, isMorningDelivery } from './schedule';
+import { canSchedule, deliveryTime, digestPeriod } from './schedule';
 
 const CHANNEL = 'best-moments';
 const DIGEST_ID = 'daily-digest';
 const ENABLED_KEY = 'notify.enabled';
 /** Epoch ms of the latest scheduled (or delivered) digest. */
 const LAST_DELIVERY_KEY = 'notify.lastDelivery';
+/** Where the latest digest's count starts: the digest before it (0 = none). */
+const SINCE_KEY = 'notify.since';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -61,15 +63,16 @@ export async function scheduleDigest({ allowImmediate = true, now = new Date() }
   if (!canSchedule(last, when, now)) return false;
   const immediate = when.getTime() <= now.getTime();
   if (immediate && !allowImmediate) return false;
-  const since = last && last <= now.getTime() ? last : 0;
-  const count = await pendingFramesSince(since);
+  // Refreshing a digest that has not gone out keeps its starting point; a new one starts at the last delivery.
+  const since = last > now.getTime() ? Number(Storage.getItemSync(SINCE_KEY)) || 0 : last;
+  const { count, oldest, newest } = await pendingDigest(since);
   if (count <= 0) return false;
 
   await Notifications.scheduleNotificationAsync({
     identifier: DIGEST_ID,
     content: {
       title: t('notification.title'),
-      body: t(isMorningDelivery(when) ? 'notification.morningBody' : 'notification.body', { count }),
+      body: t(`notification.${digestPeriod(oldest, newest, when)}`, { count }),
       data: { url: '/deck' },
     },
     trigger: immediate
@@ -79,6 +82,7 @@ export async function scheduleDigest({ allowImmediate = true, now = new Date() }
       : { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL },
   });
   Storage.setItemSync(LAST_DELIVERY_KEY, String(when.getTime()));
+  Storage.setItemSync(SINCE_KEY, String(since));
   return true;
 }
 

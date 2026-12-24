@@ -33,9 +33,14 @@ export function deliveryTime(now: Date): Date {
   return at(now, MORNING_HOUR, 0, 1);
 }
 
-/** Morning deliveries talk about yesterday's videos, evening ones about today's. */
-export function isMorningDelivery(when: Date): boolean {
-  return when.getHours() < 12;
+/** Which recording days a digest delivered at `when` talks about, from its videos' recording times. */
+export function digestPeriod(oldest: number, newest: number, when: Date): 'today' | 'yesterday' | 'earlier' {
+  const first = dayKey(new Date(oldest));
+  if (first !== dayKey(new Date(newest))) return 'earlier';
+  if (first === dayKey(when)) return 'today';
+  const yesterday = new Date(when);
+  yesterday.setDate(yesterday.getDate() - 1);
+  return first === dayKey(yesterday) ? 'yesterday' : 'earlier';
 }
 
 /**

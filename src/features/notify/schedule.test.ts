@@ -1,4 +1,4 @@
-import { canSchedule, dayKey, deliveryTime, isMorningDelivery } from './schedule';
+import { canSchedule, dayKey, deliveryTime, digestPeriod } from './schedule';
 
 const hm = (d: Date) => [d.getDate(), d.getHours(), d.getMinutes()];
 
@@ -22,10 +22,16 @@ describe('deliveryTime', () => {
   });
 });
 
-describe('isMorningDelivery', () => {
-  it('tells morning digests from evening ones', () => {
-    expect(isMorningDelivery(new Date(2026, 9, 10, 9, 0))).toBe(true);
-    expect(isMorningDelivery(new Date(2026, 9, 10, 20, 30))).toBe(false);
+describe('digestPeriod', () => {
+  const evening = new Date(2026, 9, 10, 20, 30);
+  const day = (d: number, h = 12) => new Date(2026, 9, d, h).getTime();
+  it('names the recording day, not the analysis day', () => {
+    expect(digestPeriod(day(10, 8), day(10, 18), evening)).toBe('today');
+    expect(digestPeriod(day(9, 23), day(9, 23), new Date(2026, 9, 10, 9))).toBe('yesterday');
+    expect(digestPeriod(day(3), day(3), evening)).toBe('earlier');
+  });
+  it('falls back to a general wording for videos from several days', () => {
+    expect(digestPeriod(day(9), day(10), evening)).toBe('earlier');
   });
 });
 

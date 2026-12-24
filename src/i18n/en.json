@@ -73,13 +73,17 @@
   },
   "notification": {
     "title": "Your best moments are ready",
-    "body": {
+    "today": {
       "one": "We picked 1 great frame from today's videos.",
       "other": "We picked %{count} great frames from today's videos."
     },
-    "morningBody": {
+    "yesterday": {
       "one": "We picked 1 great frame from yesterday's videos.",
       "other": "We picked %{count} great frames from yesterday's videos."
+    },
+    "earlier": {
+      "one": "We picked 1 great frame from your videos.",
+      "other": "We picked %{count} great frames from your videos."
     }
   },
   "common": {
