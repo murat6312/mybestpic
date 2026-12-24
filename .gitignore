@@ -32,6 +32,16 @@ yarn-error.*
 
 # local env files
 .env*.local
+.env
+.env.*
+!.env.example
+
+# signing keys and service account files
+*.keystore
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+play-store*.json
 
 # typescript
 *.tsbuildinfo
