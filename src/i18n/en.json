@@ -28,7 +28,16 @@
     },
     "limited": "You gave access to selected videos only. New videos can't be found automatically.",
     "expandAccess": "Allow more videos",
-    "saved": "Saved"
+    "saved": "Saved",
+    "retry": "Try again",
+    "status": {
+      "queued": "Waiting to be checked",
+      "analyzing": "Checking…",
+      "failed": "This video could not be read.",
+      "failedPicked": "This video could not be read. Try picking it again.",
+      "too_short": "Too short: videos under 1.5 seconds are not checked.",
+      "too_long": "Too long: videos over 10 minutes are not checked."
+    }
   },
   "deck": {
     "title": "Swipe to keep",

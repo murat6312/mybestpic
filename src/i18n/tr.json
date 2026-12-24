@@ -28,7 +28,16 @@
     },
     "limited": "Yalnızca seçtiğiniz videolara erişim verdiniz. Yeni videolar otomatik bulunamaz.",
     "expandAccess": "Daha fazla videoya izin ver",
-    "saved": "Kaydedildi"
+    "saved": "Kaydedildi",
+    "retry": "Yeniden dene",
+    "status": {
+      "queued": "Sırada",
+      "analyzing": "İnceleniyor…",
+      "failed": "Bu video okunamadı.",
+      "failedPicked": "Bu video okunamadı. Videoyu yeniden seçmeyi deneyin.",
+      "too_short": "Çok kısa: 1,5 saniyeden kısa videolara bakılmaz.",
+      "too_long": "Çok uzun: 10 dakikadan uzun videolara bakılmaz."
+    }
   },
   "deck": {
     "title": "Saklamak için kaydırın",

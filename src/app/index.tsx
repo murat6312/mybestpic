@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '../components/Button';
-import { deck, listVideos, type VideoRow } from '../db/db';
+import { deck, listVideos, retryVideo, type VideoRow } from '../db/db';
 import { catchUp } from '../features/analysis/catchUp';
 import { useProgress } from '../features/analysis/progressStore';
 import { cardUri } from '../features/deck/cardUri';
@@ -55,6 +55,12 @@ export default function Home() {
     await MediaLibrary.presentPermissionsPicker(['video']);
     await reload();
     await catchUp();
+  }
+
+  async function retry(assetId: string) {
+    await retryVideo(assetId);
+    await reload();
+    await processQueue();
   }
 
   async function pick() {
@@ -123,19 +129,32 @@ export default function Home() {
             )}
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>{new Date(item.created_at).toLocaleString()}</Text>
-              <Text style={styles.rowSub}>
-                {item.status === 'done' && !item.candidates
-                  ? t('home.noFaces')
-                  : item.status === 'done'
-                    ? t('home.frames', { count: item.pending })
-                    : '…'}
-              </Text>
+              <Text style={styles.rowSub}>{statusText(item)}</Text>
+              {item.status === 'failed' && !isPickedCopy(item.asset_id) && (
+                <Pressable onPress={() => retry(item.asset_id)} disabled={progress.running} hitSlop={8}>
+                  <Text style={[styles.link, progress.running && styles.dimmed]}>{t('home.retry')}</Text>
+                </Pressable>
+              )}
             </View>
           </Pressable>
         )}
       />
     </View>
   );
+}
+
+/** The picker's copy of a video is deleted after a failure; the user picks the video again instead. */
+const isPickedCopy = (assetId: string) => assetId.startsWith('file:');
+
+function statusText(video: VideoRow): string {
+  switch (video.status) {
+    case 'done':
+      return video.candidates ? t('home.frames', { count: video.pending }) : t('home.noFaces');
+    case 'failed':
+      return t(isPickedCopy(video.asset_id) ? 'home.status.failedPicked' : 'home.status.failed');
+    default:
+      return t(`home.status.${video.status}`);
+  }
 }
 
 const styles = StyleSheet.create({
@@ -158,4 +177,5 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   rowTitle: { color: colors.text, fontWeight: '600' },
   rowSub: { color: colors.muted },
+  dimmed: { opacity: 0.5 },
 });

@@ -71,3 +71,16 @@ it('retries a video interrupted only once', async () => {
   expect(mockAnalyze.mock.calls).toEqual([['slow']]);
   expect((await app.db.listVideos())[0].status).toBe('done');
 });
+
+it('analyses a failed video again when the user retries it', async () => {
+  const app = launch();
+  await app.db.upsertVideo('corrupt', 1000, 5000);
+  mockAnalyze.mockRejectedValueOnce(new Error('cannot decode'));
+  await app.queue.processQueue();
+  expect((await app.db.listVideos())[0].status).toBe('failed');
+
+  mockAnalyze.mockImplementation(noFrames);
+  await app.db.retryVideo('corrupt');
+  await app.queue.processQueue();
+  expect((await app.db.listVideos())[0].status).toBe('done');
+});

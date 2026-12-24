@@ -7,6 +7,7 @@ type Row = { id: string; creationTime: number; modificationTime: number; duratio
 const mockRows: Row[] = [];
 const mockStore = new Map<string, string>();
 const mockQueued = new Set<string>();
+const mockStatus = new Map<string, string>();
 
 jest.mock('expo-media-library', () => {
   const AssetField = { CREATION_TIME: 'creationTime', MODIFICATION_TIME: 'modificationTime', MEDIA_TYPE: 'mediaType' };
@@ -42,7 +43,12 @@ jest.mock('expo-sqlite/kv-store', () => ({
   },
 }));
 jest.mock('expo-image-picker', () => ({}));
-jest.mock('../../db/db', () => ({ upsertVideo: async (id: string) => { mockQueued.add(id); } }));
+jest.mock('../../db/db', () => ({
+  upsertVideo: async (id: string, _createdAt: number, _durationMs: number, status = 'queued') => {
+    mockStatus.set(id, status);
+    if (status === 'queued') mockQueued.add(id);
+  },
+}));
 
 // eslint-disable-next-line import/first
 import { scanLibrary } from './library';
@@ -61,6 +67,7 @@ beforeEach(() => {
   mockRows.length = 0;
   mockStore.clear();
   mockQueued.clear();
+  mockStatus.clear();
 });
 
 it('queues every clip saved in the same second, even when they arrive between scans', async () => {
@@ -81,10 +88,11 @@ it('does not miss same-second clips when the cursor lands on that second', async
   expect(mockQueued.size).toBe(25);
 });
 
-it('skips clips that are too short or too long', async () => {
+it('lists clips that are too short or too long without analysing them', async () => {
   mockRows.push({ id: 'short', creationTime: NOW - 1, modificationTime: NOW - 1, duration: 800 });
   mockRows.push({ id: 'long', creationTime: NOW - 1, modificationTime: NOW - 1, duration: 11 * 60_000 });
   mockRows.push({ id: 'ok', creationTime: NOW - 1, modificationTime: NOW - 1, duration: 5_000 });
   await scanLibrary({ now: NOW });
   expect([...mockQueued]).toEqual(['ok']);
+  expect(Object.fromEntries(mockStatus)).toEqual({ short: 'too_short', long: 'too_long', ok: 'queued' });
 });

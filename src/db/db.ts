@@ -2,8 +2,11 @@ import * as SQLite from 'expo-sqlite';
 
 /** Local store for analysis results and swipe decisions. Frames themselves live on disk. */
 
-/** cleared: analysis data was deleted (30 days old or by the user); kept so the video is not analysed again. */
-export type VideoStatus = 'queued' | 'analyzing' | 'done' | 'failed' | 'cleared';
+/**
+ * too_short / too_long: listed but not analysed.
+ * cleared: analysis data was deleted (30 days old or by the user); kept so the video is not analysed again.
+ */
+export type VideoStatus = 'queued' | 'analyzing' | 'done' | 'failed' | 'too_short' | 'too_long' | 'cleared';
 
 export type CandidateRow = {
   id: number;
@@ -80,11 +83,24 @@ export function db(): SQLite.SQLiteDatabase {
   return database;
 }
 
-export async function upsertVideo(assetId: string, createdAt: number, durationMs: number): Promise<void> {
+export async function upsertVideo(
+  assetId: string,
+  createdAt: number,
+  durationMs: number,
+  status: VideoStatus = 'queued',
+): Promise<void> {
   await db().runAsync(
-    `INSERT INTO videos (asset_id, created_at, duration_ms, status) VALUES (?, ?, ?, 'queued')
+    `INSERT INTO videos (asset_id, created_at, duration_ms, status) VALUES (?, ?, ?, ?)
      ON CONFLICT(asset_id) DO NOTHING`,
-    assetId, createdAt, durationMs,
+    assetId, createdAt, durationMs, status,
+  );
+}
+
+/** The user asked to try a failed video again. */
+export async function retryVideo(assetId: string): Promise<void> {
+  await db().runAsync(
+    "UPDATE videos SET status = 'queued', attempts = 0 WHERE asset_id = ? AND status = 'failed'",
+    assetId,
   );
 }
 

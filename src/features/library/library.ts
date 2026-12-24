@@ -3,7 +3,7 @@ import * as MediaLibrary from 'expo-media-library';
 import Storage from 'expo-sqlite/kv-store';
 import { Platform } from 'react-native';
 
-import { upsertVideo } from '../../db/db';
+import { upsertVideo, type VideoStatus } from '../../db/db';
 
 const CURSOR_KEYS = {
   [MediaLibrary.AssetField.CREATION_TIME]: 'library.cursor.created',
@@ -17,6 +17,12 @@ export const QUERY_LIMIT = 500;
 const MIN_DURATION_MS = 1500;
 const MAX_DURATION_MS = 10 * 60 * 1000;
 const LIMITED_MAX_VIDEOS = 50;
+
+/** Videos outside the analysed length range are still listed, so the user sees why nothing came of them. */
+function lengthStatus(durationMs: number): VideoStatus {
+  if (durationMs < MIN_DURATION_MS) return 'too_short';
+  return durationMs > MAX_DURATION_MS ? 'too_long' : 'queued';
+}
 
 export type Access = 'all' | 'limited' | 'none';
 
@@ -77,9 +83,9 @@ export async function scanLibrary({ access = 'all' as Access, now = Date.now() }
   let queued = 0;
   for (const row of rows) {
     const durationMs = row.duration ?? 0;
-    if (durationMs < MIN_DURATION_MS || durationMs > MAX_DURATION_MS) continue;
-    await upsertVideo(row.id, row.creationTime ?? row.modificationTime ?? now, durationMs);
-    queued++;
+    const status = lengthStatus(durationMs);
+    await upsertVideo(row.id, row.creationTime ?? row.modificationTime ?? now, durationMs, status);
+    if (status === 'queued') queued++;
   }
   recorded.commit();
   changed.commit();
@@ -99,7 +105,8 @@ export async function pickVideos(now = Date.now()): Promise<number> {
   for (const asset of result.assets) {
     // iOS with full access: the library asset keeps date and location and needs no copy.
     const id = libraryReadable && asset.assetId ? `ph://${asset.assetId}` : asset.uri;
-    await upsertVideo(id, now, asset.duration ?? 0);
+    const durationMs = asset.duration ?? 0;
+    await upsertVideo(id, now, durationMs, lengthStatus(durationMs));
   }
   return result.assets.length;
 }
