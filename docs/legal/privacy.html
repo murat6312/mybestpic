@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Golden Frame: Privacy policy</title>
+<style>
+body { margin: 0; background: #f7f8fa; color: #111827; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { background: #4f46e5; color: #fff; padding: 20px 20px 26px; }
+.wrap { max-width: 640px; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.top b { font-weight: 600; }
+.top a { color: #fff; }
+h1 { font-size: 28px; line-height: 1.25; margin: 14px 0 6px; }
+.date { margin: 0; opacity: .85; font-size: 15px; }
+main { padding: 4px 20px 48px; }
+.summary { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 6px 18px; margin-top: 22px; }
+h2 { font-size: 20px; line-height: 1.3; margin: 34px 0 6px; }
+.summary h2 { margin-top: 14px; }
+h3 { font-size: 17px; margin: 18px 0 4px; }
+p { margin: 8px 0; }
+ul { padding-left: 22px; margin: 8px 0; }
+li { margin: 5px 0; }
+li ul { margin: 4px 0; }
+a { color: #4f46e5; overflow-wrap: anywhere; }
+mark.todo { background: #fef3c7; color: #92400e; font-weight: 600; padding: 0 4px; border-radius: 4px; }
+@media (prefers-color-scheme: dark) {
+  body { background: #0f1115; color: #e5e7eb; }
+  header { background: #3730a3; }
+  .summary { background: #181b22; border-color: #2a2f3a; }
+  a { color: #a5b4fc; }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><b>Golden Frame</b><a href="privacy-tr.html" lang="tr" hreflang="tr">Türkçe</a></div>
+<h1>Privacy policy</h1>
+<p class="date">Last updated: 29 December 2026</p>
+</div>
+</header>
+<main class="wrap">
+
+<div class="summary">
+<h2 id="in-short">In short</h2>
+<ul>
+<li>Your videos and frames are checked on your phone, and the app never sends them anywhere. There is no server, no account and no ads, and we have no tool of our own that tracks how you use the app.</li>
+<li>The app does not recognise anyone. It only looks at how good a frame is: are the eyes open, is there a smile, is the face sharp.</li>
+<li>On Android, faces are found by Google’s ML Kit component, which sends Google technical data without any images. Nothing like this is sent on iPhone.</li>
+<li>A photo you save to your gallery usually carries the video’s recording date. If the video has location data, the photo may also show where it was recorded.</li>
+</ul>
+</div>
+
+<h2 id="who">Who is responsible</h2>
+<p>Golden Frame is offered by <mark class="todo">[PUBLISHER NAME: to be filled in]</mark>, called “we” in this text.<br>
+Address: <mark class="todo">[POSTAL ADDRESS: to be filled in]</mark><br>
+E-mail: <mark class="todo">[SUPPORT E-MAIL: to be filled in]</mark></p>
+
+<h2 id="checking">How your videos are checked</h2>
+<p>Golden Frame checks the videos you give it access to, or pick yourself, on your phone by looking at sample frames from each one. It only looks at videos between 1.5 seconds and 10 minutes long. It does not check a video again on its own. A video can be checked again if you tap “Try again” after it could not be read, or if you pick it again with the video picker.</p>
+<p>If you gave access to all your videos (the app’s Settings screen shows “Video access: All videos”), the first scan covers videos recorded, added or changed in the last 14 days. Later scans cover videos recorded, added or changed since the previous scan. If you gave access to selected videos only, each scan covers up to the 50 newest of the videos you selected, whatever their date.</p>
+<p>Every face in the frames is found, and for each face the app measures: where the face is in the frame and how big it is, the angle of the head, the smile, how open the eyes are, and how sharp and well lit the face is. It also looks at how sharp the whole frame is. On iPhone it uses Apple’s face quality score as well, and on iOS 18 and later Apple’s image quality score too.</p>
+<p>The app does not work out who anyone is. It creates no face template to recognise anyone, and it does not look for a person in other frames or videos. The measurements are used only on your phone, to choose the best frames and to centre the preview on the face. They are never used for advertising, marketing or profiling anyone.</p>
+<p>Your videos may show other people, children too. Their faces are checked the same way, on your phone only.</p>
+<p>Faces are found by Google ML Kit on Android and by Apple’s Vision and Core Image frameworks on iPhone. On iPhone, Vision also finds each face’s landmark points (eyes, eyebrows, nose, mouth and face outline). The app uses only the eye points, to measure how open the eyes are, and stores none of them. All of this runs on the phone itself and needs no internet connection.</p>
+<p>On iPhone, if the original of a video is stored only in iCloud, iOS downloads it from iCloud to the phone when the video is checked (also during the background scan) or when you save a frame from it. This can use mobile data. The download happens between your iCloud account and Apple, and we receive nothing.</p>
+
+<h2 id="kept">What is kept on your phone</h2>
+<p>The following is kept on your phone, in the app’s own storage. On iPhone, part of it can also be included in your own iCloud or computer backup (see <a href="#backup">Backups</a>).</p>
+<ul>
+<li><b>The list of videos:</b> each video’s ID in the gallery, its recording time, its length, how far the check got, when it was checked and how many tries it took. Videos skipped for being too short or too long are listed too. For a video you picked yourself, the ID is the path of the app’s copy (on iPhone with full access, the video’s gallery ID), and the time is when you picked it.</li>
+<li><b>Video copies:</b> videos in your gallery are not copied. If you pick a video yourself with the phone’s video picker, the app keeps the full copy the picker makes until you have kept or skipped its frames. When it is deleted is explained below.</li>
+<li><b>The frames found:</b> previews of up to 5 frames per video (at most 1080 pixels on the long side). A preview shows everyone in the frame.</li>
+<li><b>Face measurements:</b> the measurements above for the main face in each of those frames (the largest face in the frame), the sharpness of the frame and, on iPhone, its image quality score. Each frame’s time in the video and its overall score are kept too. The measurements of the other faces are never stored.</li>
+<li><b>Your choices:</b> whether you kept or skipped a frame, when you did it, its place in the review order, how long you looked at it, and the ID of the photo saved to your gallery. They are used for the “Saved” screen and so that a frame is not shown to you twice. How long you looked at a frame is recorded but not used for anything yet.</li>
+<li><b>Settings:</b> whether notifications are on and when the last notification and the last scan happened.</li>
+<li><b>Error log:</b> a technical record of the last 5 unexpected errors in the app. It contains no images and is never sent anywhere.</li>
+</ul>
+
+<h2 id="deletion">How long it is kept and how to delete it</h2>
+<ul>
+<li>The preview of a frame you swipe left to skip is deleted after 1 day (it is not deleted at once, so that “Undo” still works). The frame’s measurements and your choice stay.</li>
+<li>Frames you never swiped either way are deleted with their measurements 30 days after the video was checked.</li>
+<li>The copy of a video you picked yourself is deleted 1 day after you have kept or skipped all of its frames. If you never swipe them, it is deleted with them after 30 days. If no frame was found or the video could not be checked, it is deleted without waiting.</li>
+<li>On iPhone, if you gave access to all your videos, the video picker also writes a full copy of each picked video into the app’s cache folder. The app does not use or delete this copy, and neither the rules on this page nor “Delete analysis data” remove it. iOS may clear that cache when the phone runs low on space, and deleting the app removes it.</li>
+<li>The previews, measurements and choices of frames you kept stay, with no time limit, so they can be shown on the “Saved” screen. The measurements and choices of frames you skipped stay too. All of this stays until you use “Delete analysis data” or delete the app. The list of videos is kept until you delete the app.</li>
+<li>These deletions happen the first time you open the app after the time is up. Smaller copies of previews can stay in the app’s own image cache for a while longer. They are removed when the cache needs the space or the phone runs low on storage, and at the latest when you delete the app.</li>
+<li><b>“Delete analysis data”</b> in Settings deletes at once all frames, measurements, choices, the video copies the app keeps track of, and the error log. It does not reach the smaller copies in the image cache or, on iPhone, the picker copy described above. The list of videos (ID, date, length) and the settings stay, so the same videos are not checked again. Photos you saved to your gallery are not touched.</li>
+<li>Deleting the app deletes all of its data on the phone. Photos saved to your gallery and iPhone backups made earlier stay. On iPhone, “Offload App” in Settings &gt; General &gt; iPhone Storage removes the app but keeps its documents and data on the phone. To delete the data as well, use “Delete App” in the same place.</li>
+</ul>
+
+<h2 id="photos">Photos you save</h2>
+<p>A frame you swipe right on is saved to your gallery as a full-quality photo. On Android it goes into the Golden Frame folder inside the phone’s Pictures folder, and most gallery apps show it as a “Golden Frame” album. On iPhone it is saved to the Photos app.</p>
+<p>Like a photo taken with the camera, it carries the video’s recording date when the video provides one. On Android the date is also part of the file name. If the video has location data, the photo may also show where it was recorded. Keep this in mind when you share it.</p>
+<p>If Google Photos backup or iCloud Photos is turned on, these photos are uploaded there according to your own settings. Other apps you have given gallery access can see them too. Golden Frame does neither of these things, and we cannot see these photos.</p>
+
+<h2 id="ml-kit">What leaves the phone: Google ML Kit on Android</h2>
+<p>On Android, faces are found by Google’s ML Kit component. Face detection happens on the phone and needs no internet connection. According to Google’s ML Kit terms, ML Kit does not send your videos, frames or its results to Google. According to Google’s data disclosure, ML Kit sends Google this technical data:</p>
+<ul>
+<li>device information: manufacturer, model, Android version and build, and the phone’s machine learning hardware</li>
+<li>app information: package name and version</li>
+<li>an identifier for this installation (according to Google, not intended to uniquely identify a user or a device)</li>
+<li>performance measurements (such as how long face detection took), the settings it ran with (such as image format and resolution), the size of its input and output, the component’s version, event types and error codes</li>
+</ul>
+<p>According to Google, this data is used to measure performance, debug, maintain and improve ML Kit, and detect misuse or abuse. Google’s data disclosure describes it as used for diagnostics and usage analytics. Google’s pages do not say how long it keeps the data. It is sent over an encrypted connection (HTTPS) and, according to Google, is not passed on to other companies.</p>
+<p>ML Kit may also contact Google from time to time to get bug fixes, updated models and hardware accelerator compatibility information. As with any internet connection, Google sees your phone’s IP address.</p>
+<p>ML Kit can also send this data while the app is closed: when a check runs in the background, or when it sends collected data later. We never receive this data. There is no setting in the app to turn it off.</p>
+<p>There is no ML Kit on iPhone. Faces are found by Apple’s frameworks on the phone, and nothing is sent.</p>
+<p>Google’s own pages: <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit data disclosure</a>, <a href="https://developers.google.com/ml-kit/terms">ML Kit terms</a>, <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+
+<h2 id="reaches-us">What reaches us</h2>
+<p>The app sends us nothing. Personal information reaches us only in these ways:</p>
+<ul>
+<li><b>If you write to us:</b> your e-mail address and what you write. We use them only to answer you and solve the problem. We keep the conversation until the problem is solved, for one year at most.</li>
+<li><b>Crash reports from the stores:</b> when the app crashes or freezes, Google Play or Apple may send us a report. This happens only if sharing diagnostics data is turned on in your phone’s settings. The report does not contain your name or e-mail address. It holds technical details such as the phone model, the system and app versions and the time of the crash. Apple’s reports can also carry an anonymised identifier for the phone. Google and Apple collect these reports under their own rules, and we use them only to fix errors. You can turn the setting off on your phone: on Android in the usage and diagnostics part of the Google settings, on iPhone in Settings &gt; Privacy &amp; Security &gt; Analytics &amp; Improvements (“Share With App Developers”).</li>
+<li><b>Store reviews:</b> if you rate or review Golden Frame on Google Play or the App Store, the store shows us your review with the name you use there, and we may reply there. The stores also give us totals, such as install counts by country and device, which do not identify you.</li>
+</ul>
+
+<h2 id="background">Background scan and notification</h2>
+<p>If you turned on the “Daily best-moments notification” and gave access to all your videos, Golden Frame also checks your new videos while the app is closed. The scan only looks at videos recorded, added or changed since the previous scan, and checks them on the phone.</p>
+<p>On iPhone and on Android 8 and later, the part of the phone that schedules background work runs this scan only while the phone is connected to the internet. Golden Frame’s own code sends nothing during the scan. On Android, ML Kit may send the technical data described above. On Android it runs at most about once an hour, and less often when the phone is saving battery. On iPhone it runs at most about every 12 hours, at a time iOS chooses, usually at night.</p>
+<p>The notification is scheduled by your phone itself; it does not come from a server. You get at most one a day, and it only says how many frames were picked. It usually arrives around 8:30 PM. Frames found late at night are announced at 9 AM.</p>
+<p>Turning this switch off in Settings stops both the notification and the background scan. If you turn notifications off only in the phone’s settings, the scan goes on. To stop it, use the switch in the app.</p>
+
+<h2 id="backup">Backups</h2>
+<ul>
+<li><b>Android:</b> Golden Frame’s data is left out of Google backups and of phone-to-phone transfers.</li>
+<li><b>iPhone:</b> frame previews are left out of iCloud and computer backups. The app’s database (the list of videos, face measurements, your choices, settings and the error log) can be part of your iPhone’s iCloud or computer backup. That backup is in your Apple account or on your computer, and we cannot see it. It can stay in older backups after you delete the app.</li>
+</ul>
+
+<h2 id="permissions">Permissions</h2>
+<h3>Android</h3>
+<ul>
+<li><b>Videos</b> (Android 13 and later): to find the videos in your gallery. The app asks to read videos only; the phone may show this permission as “Photos and videos”. On Android 14 and later you can give access to selected videos only.</li>
+<li><b>Storage</b> (Android 12 and earlier): these versions have no video-only permission, so the app asks for the phone’s storage permission (reading and writing files) to find your videos. On Android 11 and 12 it covers reading the photos, videos and audio files on the phone. On Android 10 and earlier it covers reading and changing all files in the phone’s shared storage. The app only reads videos and only adds the frames you keep to your gallery. On Android 9 and earlier this permission is also used to save a frame. From Android 10 on, saving a frame needs no further permission.</li>
+<li><b>Notifications:</b> for the daily summary.</li>
+<li><b>Run foreground service, run at startup, prevent phone from sleeping:</b> the Android component that runs background work asks for these, so that a scan can finish while the screen is off and the scheduled notification and the scan keep working after the phone restarts. The notification library also asks to run at startup.</li>
+<li><b>Internet and network state:</b> Golden Frame’s own code never connects to the internet. The internet permission is used by ML Kit for what it sends, as described above. The network state is read by the Android component that schedules background work.</li>
+<li>The notification library also includes parts of Firebase Cloud Messaging, which is used for notifications sent from a server. Golden Frame does not use it: it has no server and never registers your phone for such notifications. The vibration, icon badge and Google Play install information permissions that may appear on the store page also come with the libraries the app uses. Vibration can only happen when a notification arrives, depending on your phone’s settings. The app does not use the other two.</li>
+<li>No camera, microphone, location or contacts permission is requested.</li>
+</ul>
+<h3>iPhone</h3>
+<ul>
+<li><b>Photos:</b> to find your videos. iOS has no option to allow videos only. “Allow Full Access” covers photos as well, but the app only looks at videos. With “Limit Access” you can give access to selected videos only.</li>
+<li><b>Add to Photos:</b> to save a frame to your gallery.</li>
+<li><b>Notifications:</b> for the daily summary. When iOS asks for this permission it also asks about badges and sounds. The app does not use badges.</li>
+<li>No camera, microphone or location permission is requested.</li>
+</ul>
+<p>On both Android and iPhone you can pick a video with the phone’s own video picker without giving gallery access. To save a frame you keep, iPhone and Android 9 and earlier still ask for permission to add it to your gallery.</p>
+<p>You can withdraw any permission at any time on Golden Frame’s page in your phone’s settings. Without gallery access, the app stops looking for new videos in your gallery. What it has already stored stays until you use “Delete analysis data” or delete the app.</p>
+
+<h2 id="security">How the data is protected</h2>
+<p>The data sits in storage that belongs to the app alone, and other apps cannot reach it. It is also protected by your phone’s screen lock and its own encryption. The app adds no encryption of its own on top. Because there is no account and no server, we hold no copy of this data. What ML Kit sends goes over an encrypted connection.</p>
+
+<h2 id="children">Children</h2>
+<p>Golden Frame is not meant for children. It asks no one their age and does not knowingly collect information from children. Faces of children in your videos are also checked only on your phone, and the app never sends them anywhere.</p>
+
+<h2 id="rights">Your rights</h2>
+<p>We handle the e-mails, crash reports and store reviews that reach us on the basis of our legitimate interest in answering you and fixing errors. When you write to use your data protection rights, we handle your message because the law requires us to answer it. Using Google’s ML Kit in the Android app rests on our legitimate interest in finding faces on the phone with a reliable component. Google collects its technical data directly, uses it under its own terms and may process it on servers outside your country. E-mails you send us are kept on the servers of our e-mail provider, which may also be outside your country.</p>
+<p>You can ask us what we hold about you and for a copy of it, have it corrected or deleted, or restrict or object to its use. Write to <mark class="todo">[SUPPORT E-MAIL: to be filled in]</mark>, or by post to <mark class="todo">[POSTAL ADDRESS: to be filled in]</mark>. We answer free of charge within 30 days at the latest.</p>
+<p>If you live in Türkiye, Article 11 of the Personal Data Protection Law (KVKK) also lets you learn who your data is passed to in Türkiye or abroad, have those recipients told about a correction or deletion, object to a result against you that comes only from automated analysis, and claim compensation if unlawful processing harms you. The Turkish page has the full notice, including how to apply in writing. If we refuse your request, you find our answer insufficient or we do not answer within 30 days, you can complain to the Personal Data Protection Board (Kişisel Verileri Koruma Kurulu) within 30 days of our answer and at most 60 days after your request. Elsewhere, you can complain to the data protection authority where you live.</p>
+<p>We have no access to the data kept on your phone. You can delete most of it at once with “Delete analysis data” in Settings; the list of videos and the settings are deleted only when you delete the app. For the data ML Kit sends to Google, you can contact Google.</p>
+
+<h2 id="changes">Changes</h2>
+<p>If the information Golden Frame handles changes (for example, if in-app purchases are added), we will update this page before the change reaches the app and change the date at the top.</p>
+
+</main>
+</body>
+</html>

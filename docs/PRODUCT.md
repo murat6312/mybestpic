@@ -8,8 +8,8 @@ You recorded videos instead of photos. Golden Frame scans your own gallery video
 
 ## v1 scope
 
-- **Library:** list the user's videos (video-only permission). If access is denied or limited, the user can still pick videos with the system picker.
-- **On-device analysis:** face detection, eyes open, smile, head pose, face sharpness, face exposure, face size and position; on iOS 18+ also Apple's aesthetics score. Nothing is uploaded.
+- **Library:** list the user's videos (video access; on iOS the grant is Photos access). If access is denied or limited, the user can still pick videos with the system picker.
+- **On-device analysis:** face detection, eyes open, smile, head pose, face sharpness, face exposure, face size and position; on iOS 18+ also Apple's aesthetics score. No video, frame or measurement is uploaded.
 - **Ranking ("best shot"):** explicit portrait criteria combined with weights (Top-Shot style), hard filters (closed eyes, turned head, heavy blur), near-duplicate removal, best 5 frames per video.
 - **Swipe deck:** right = save the full-resolution frame to the gallery with the video's capture date (and location when available); left = skip. Every decision is stored on the device for later personalisation.
 - **Proactive digest:**

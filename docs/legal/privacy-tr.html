@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Golden Frame: Gizlilik politikası</title>
+<style>
+body { margin: 0; background: #f7f8fa; color: #111827; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { background: #4f46e5; color: #fff; padding: 20px 20px 26px; }
+.wrap { max-width: 640px; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.top b { font-weight: 600; }
+.top a { color: #fff; }
+h1 { font-size: 28px; line-height: 1.25; margin: 14px 0 6px; }
+.date { margin: 0; opacity: .85; font-size: 15px; }
+main { padding: 4px 20px 48px; }
+.summary { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 6px 18px; margin-top: 22px; }
+h2 { font-size: 20px; line-height: 1.3; margin: 34px 0 6px; }
+.summary h2 { margin-top: 14px; }
+h3 { font-size: 17px; margin: 18px 0 4px; }
+p { margin: 8px 0; }
+ul { padding-left: 22px; margin: 8px 0; }
+li { margin: 5px 0; }
+li ul { margin: 4px 0; }
+a { color: #4f46e5; overflow-wrap: anywhere; }
+mark.todo { background: #fef3c7; color: #92400e; font-weight: 600; padding: 0 4px; border-radius: 4px; }
+@media (prefers-color-scheme: dark) {
+  body { background: #0f1115; color: #e5e7eb; }
+  header { background: #3730a3; }
+  .summary { background: #181b22; border-color: #2a2f3a; }
+  a { color: #a5b4fc; }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><b>Golden Frame</b><a href="privacy.html" lang="en" hreflang="en">English</a></div>
+<h1>Gizlilik politikası</h1>
+<p class="date">Son güncelleme: 29 Aralık 2026</p>
+</div>
+</header>
+<main class="wrap">
+
+<div class="summary">
+<h2 id="kisaca">Kısaca</h2>
+<ul>
+<li>Videolarınız ve kareleriniz telefonunuzda incelenir, uygulama bunları hiçbir yere göndermez. Sunucumuz yok, hesap açmanız gerekmez, reklam yok. Uygulamayı nasıl kullandığınızı izleyen bir aracımız da yok.</li>
+<li>Uygulama kimseyi tanımaz. Yalnızca karenin ne kadar iyi olduğuna bakar: gözler açık mı, gülümsüyor mu, yüz net mi.</li>
+<li>Android’de yüzleri Google’ın ML Kit bileşeni bulur ve Google’a görüntü içermeyen teknik bilgi gönderir. iPhone’da böyle bir gönderim yoktur.</li>
+<li>Galerinize kaydettiğiniz fotoğraf çoğunlukla videonun çekim tarihini taşır. Videoda konum bilgisi varsa çekildiği yeri de taşıyabilir.</li>
+</ul>
+</div>
+
+<h2 id="sorumlu">Uygulamayı kim sunuyor</h2>
+<p>Golden Frame’i <mark class="todo">[YAYINCI ADI: doldurulacak]</mark> sunar. Bu metinde “biz” diye geçer.<br>
+Adres: <mark class="todo">[POSTA ADRESİ: doldurulacak]</mark><br>
+E-posta: <mark class="todo">[DESTEK E-POSTASI: doldurulacak]</mark></p>
+
+<h2 id="inceleme">Videolarınız nasıl incelenir</h2>
+<p>Golden Frame, erişim verdiğiniz ya da kendiniz seçtiğiniz videolardan örnek kareler alır ve bunları telefonunuzda inceler. Yalnızca 1,5 saniye ile 10 dakika arasındaki videolara bakar. Daha önce incelediği bir videoyu kendiliğinden yeniden incelemez. Okunamayan bir videoda “Yeniden dene”ye dokunursanız ya da videoyu video seçiciyle yeniden seçerseniz video yeniden incelenebilir.</p>
+<p>Bütün videolarınıza erişim verdiyseniz (uygulamanın Ayarlar ekranında “Video erişimi: Tüm videolar” yazar) ilk tarama son 14 günde çekilen, eklenen ya da değiştirilen videoları kapsar. Sonraki taramalar, bir önceki taramadan bu yana çekilen, eklenen ya da değiştirilen videolara bakar. Yalnızca seçtiğiniz videolara erişim verdiyseniz her tarama, tarihlerine bakmadan seçtiklerinizin en yeni 50 tanesini kapsar.</p>
+<p>Karelerdeki bütün yüzler bulunur ve her yüz için şunlar ölçülür: yüzün karedeki yeri ve büyüklüğü, başın açısı, gülümseme, gözlerin ne kadar açık olduğu, yüzün netliği ve ışığı. Karenin genel netliğine de bakılır. iPhone’da Apple’ın yüz kalitesi puanı da kullanılır, iOS 18 ve sonrasında buna Apple’ın görüntü kalitesi puanı eklenir.</p>
+<p>Uygulama kimin kim olduğunu bulmaz. Kimseyi tanımak için yüz şablonu oluşturmaz, bir kişiyi başka karelerde ya da videolarda aramaz. Ölçümler yalnızca telefonunuzda, en iyi kareleri seçmek ve önizlemeyi yüze ortalamak için kullanılır. Reklam, pazarlama ya da birinin profilini çıkarmak için kullanılmaz.</p>
+<p>Videolarınızda başka insanlar ve çocuklar da olabilir. Onların yüzleri de aynı şekilde, yalnızca telefonunuzda incelenir.</p>
+<p>Yüzleri Android’de Google ML Kit, iPhone’da Apple’ın Vision ve Core Image araçları bulur. iPhone’da Vision her yüzün belirgin noktalarını da (gözler, kaşlar, burun, ağız, yüz hattı) bulur. Uygulama bunlardan yalnızca göz noktalarını, gözlerin ne kadar açık olduğunu ölçmek için kullanır ve hiçbirini kaydetmez. Bu araçların hepsi telefonun içinde çalışır, internet gerektirmez.</p>
+<p>iPhone’da bir videonun orijinali yalnızca iCloud’daysa iOS videoyu iCloud’dan telefona indirir. Bu, video incelenirken (arka plan taramasında da) ya da siz ondan bir kare kaydettiğinizde olur. Bu indirme mobil veri kullanabilir. İndirme sizin iCloud hesabınızdan yapılır, bize hiçbir şey gelmez.</p>
+
+<h2 id="saklananlar">Telefonunuzda saklananlar</h2>
+<p>Aşağıdakiler telefonunuzda, uygulamanın kendi alanında durur. iPhone’da bunların bir kısmı sizin iCloud ya da bilgisayar yedeğinize de girebilir (bkz. <a href="#yedek">Yedekler</a>).</p>
+<ul>
+<li><b>Videoların listesi:</b> videonun galerideki kimliği, çekim zamanı, süresi, incelemenin durumu, ne zaman incelendiği ve kaç denemede incelendiği. Çok kısa ya da çok uzun olduğu için incelenmeyen videolar da listede durur. Kendiniz seçtiğiniz bir videoda kimlik yerine uygulamadaki kopyanın yolu (iPhone’da tam erişim verdiyseniz videonun galerideki kimliği), çekim zamanı yerine de seçtiğiniz an tutulur.</li>
+<li><b>Video kopyaları:</b> galerinizdeki videolar kopyalanmaz. Videoyu telefonun video seçicisiyle kendiniz seçtiyseniz seçicinin hazırladığı tam kopya, karelerini sağa ya da sola kaydırana kadar saklanır. Ne zaman silindiği aşağıda yazıyor.</li>
+<li><b>Bulunan kareler:</b> her video için en çok 5 karenin önizlemesi (uzun kenarı en çok 1080 piksel). Önizlemede karedeki herkes görünür.</li>
+<li><b>Yüz ölçümleri:</b> bu karelerdeki ana yüzün (karedeki en büyük yüzün) yukarıdaki ölçümleri, karenin netliği ve iPhone’da görüntü kalitesi puanı. Her karenin videodaki zamanı ve toplam puanı da tutulur. Karedeki diğer yüzlerin ölçümleri hiç kaydedilmez.</li>
+<li><b>Seçimleriniz:</b> bir kareyi saklayıp saklamadığınız, bunu ne zaman yaptığınız, karenin gösterilme sırası, kareye ne kadar süre baktığınız ve galeriye kaydedilen fotoğrafın kimliği. Bunlar “Kaydedilenler” ekranı için ve aynı kare size yeniden gösterilmesin diye kullanılır. Kareye ne kadar baktığınız da kaydedilir ama şimdilik hiçbir şeyde kullanılmaz.</li>
+<li><b>Ayarlar:</b> bildirimin açık olup olmadığı, son bildirimin ve son taramanın zamanı.</li>
+<li><b>Hata kaydı:</b> uygulamada son yaşanan 5 beklenmedik hatanın teknik kaydı. Görüntü içermez ve hiçbir yere gönderilmez.</li>
+</ul>
+
+<h2 id="silme">Ne kadar saklanır, nasıl silinir</h2>
+<ul>
+<li>Sola kaydırıp geçtiğiniz karenin önizlemesi 1 gün sonra silinir (“Geri al” çalışabilsin diye hemen silinmez). Karenin ölçümleri ve sizin seçiminiz kalır.</li>
+<li>Sağa ya da sola kaydırmadığınız kareler, video incelendikten 30 gün sonra ölçümleriyle birlikte silinir.</li>
+<li>Kendiniz seçtiğiniz videonun kopyası, bütün karelerini sakladıktan ya da geçtikten 1 gün sonra silinir. Karelerini hiç kaydırmazsanız 30 gün sonra onlarla birlikte silinir. Videodan hiç kare çıkmadıysa ya da video incelenemediyse kopya beklemeden silinir.</li>
+<li>iPhone’da bütün videolarınıza erişim verdiyseniz video seçici, seçtiğiniz videonun tam bir kopyasını uygulamanın önbellek klasörüne de yazar. Uygulama bu kopyayı kullanmaz ve silmez. Bu sayfadaki silme kuralları ve “Analiz verilerini sil” de onu kaldırmaz. iOS telefonda yer azalınca bu önbelleği temizleyebilir. Uygulamayı silince kopya da silinir.</li>
+<li>Sakladığınız karelerin önizlemesi, ölçümleri ve seçimi, “Kaydedilenler” ekranında görünsün diye süre sınırı olmadan kalır. Geçtiğiniz karelerin ölçümleri ve seçimleri de kalır. Bunlar “Analiz verilerini sil”i kullanana ya da uygulamayı silene kadar durur. Videoların listesi uygulamayı silene kadar tutulur.</li>
+<li>Bu silmeler, süre dolduktan sonra uygulamayı ilk açışınızda yapılır. Önizlemelerin küçültülmüş kopyaları bir süre daha uygulamanın kendi resim önbelleğinde kalabilir. Önbellek yer açması gerektiğinde ya da telefonda yer azaldığında, en geç de uygulamayı sildiğinizde silinirler.</li>
+<li>Ayarlar’daki <b>“Analiz verilerini sil”</b> bütün kareleri, ölçümleri, seçimleri, uygulamanın takip ettiği video kopyalarını ve hata kaydını hemen siler. Resim önbelleğindeki küçük kopyalara ve iPhone’da yukarıda anlatılan seçici kopyasına dokunmaz. Aynı videolar yeniden incelenmesin diye videoların listesi (kimlik, tarih, süre) ve ayarlar kalır. Galeriye kaydettiğiniz fotoğraflara dokunulmaz.</li>
+<li>Uygulamayı silince telefondaki bütün verisi de silinir. Galeriye kaydettiğiniz fotoğraflar ve daha önce alınmış iPhone yedekleri kalır. iPhone’da Ayarlar &gt; Genel &gt; iPhone Saklama Alanı’ndaki “Uygulamayı Kaldır” seçeneği uygulamayı kaldırır ama belgelerini ve verilerini telefonda bırakır. Verileri de silmek için aynı yerdeki “Uygulamayı Sil”i kullanın.</li>
+</ul>
+
+<h2 id="fotograflar">Kaydettiğiniz fotoğraflar</h2>
+<p>Sağa kaydırdığınız kare, tam kaliteli bir fotoğraf olarak galerinize kaydedilir. Android’de telefondaki Pictures klasörünün içindeki Golden Frame klasörüne gider. Çoğu galeri uygulaması bunu “Golden Frame” albümü olarak gösterir. iPhone’da Fotoğraflar uygulamasına kaydedilir.</p>
+<p>Fotoğraf, kamerayla çekilmiş bir fotoğraf gibi, video bu bilgiyi veriyorsa çekim tarihini taşır. Android’de bu tarih dosyanın adında da yer alır. Videoda konum bilgisi varsa fotoğraf çekildiği yeri de taşıyabilir. Fotoğrafı paylaşırken bunu göz önünde tutun.</p>
+<p>Telefonunuzda Google Fotoğraflar yedeklemesi ya da iCloud Fotoğrafları açıksa bu fotoğraflar da sizin ayarlarınıza göre oraya yüklenir. Galerinize erişim verdiğiniz başka uygulamalar da bu fotoğrafları görebilir. Bunları Golden Frame yapmaz, biz de bu fotoğrafları göremeyiz.</p>
+
+<h2 id="ml-kit">Telefondan çıkan bilgi: Android’de Google ML Kit</h2>
+<p>Android’de yüzleri Google’ın ML Kit adlı bileşeni bulur. Yüz bulma telefonda yapılır, internet gerektirmez. Google’ın ML Kit koşullarına göre ML Kit videolarınızı, karelerinizi ve bulduğu sonuçları Google’a göndermez. Google’ın veri açıklamasına göre ML Kit şu teknik bilgileri Google’a gönderir:</p>
+<ul>
+<li>telefon bilgisi: üretici, model, Android sürümü ve yapı numarası, telefondaki yapay zekâ donanımı</li>
+<li>uygulama bilgisi: paket adı ve sürümü</li>
+<li>bu kuruluma ait bir kimlik (Google’a göre kullanıcıyı ya da cihazı benzersiz biçimde tanımlamak için değildir)</li>
+<li>performans ölçümleri (örneğin yüz bulmanın ne kadar sürdüğü), hangi ayarlarla çalıştığı (örneğin görüntü biçimi ve çözünürlüğü), girdisinin ve çıktısının boyutu, bileşenin sürümü, olay türleri ve hata kodları</li>
+</ul>
+<p>Google’a göre bu bilgi performansı ölçmek, hataları ayıklamak, ML Kit’in bakımını yapıp onu geliştirmek ve kötüye kullanımı tespit etmek için kullanılır. Google’ın veri açıklamasına göre bu bilgi teşhis ve kullanım analizi için toplanır. Google bu sayfalarda bilgiyi ne kadar sakladığını yazmaz. Bilgi şifreli bağlantıyla (HTTPS) gönderilir ve Google’a göre başka şirketlere verilmez.</p>
+<p>ML Kit ayrıca hata düzeltmeleri, güncel modeller ve donanım hızlandırıcı uyumu bilgisi almak için zaman zaman Google’a bağlanabilir. Her internet bağlantısında olduğu gibi Google telefonunuzun IP adresini görür.</p>
+<p>ML Kit bu bilgileri uygulama kapalıyken de gönderebilir: arka planda inceleme yapıldığında ya da biriken bilgiyi sonradan gönderdiğinde. Bu bilgiler bize gelmez. Bu gönderimi uygulamanın içinden kapatamazsınız.</p>
+<p>iPhone’da ML Kit yoktur. Yüzleri Apple’ın telefondaki araçları bulur ve hiçbir şey gönderilmez.</p>
+<p>Google’ın açıklamaları: <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit veri açıklaması</a>, <a href="https://developers.google.com/ml-kit/terms">ML Kit koşulları</a>, <a href="https://policies.google.com/privacy">Google Gizlilik Politikası</a>.</p>
+
+<h2 id="bize-ulasan">Bize ulaşan bilgi</h2>
+<p>Uygulama bize hiçbir şey göndermez. Kişisel bilgi bize yalnızca şu yollardan gelir:</p>
+<ul>
+<li><b>Bize e-posta yazarsanız:</b> e-posta adresiniz ve yazdıklarınız. Bunları yalnızca size yanıt vermek ve sorunu çözmek için kullanırız. Yazışmayı sorun çözülünceye kadar, en çok bir yıl saklarız.</li>
+<li><b>Mağazaların çökme raporları:</b> uygulama çöktüğünde ya da donduğunda Google Play veya Apple bize bir rapor iletebilir. Bu, yalnızca telefonunuzda teşhis bilgilerini paylaşma ayarı açıksa olur. Raporda adınız ve e-posta adresiniz yer almaz. Telefon modeli, sistem ve uygulama sürümü, çökmenin zamanı gibi teknik ayrıntılar bulunur. Apple’ın raporlarında telefona ait, kimliğinizi açıklamayan bir tanıtıcı da olabilir. Bu raporları Google ve Apple kendi kurallarıyla toplar, biz yalnızca hataları düzeltmek için kullanırız. Ayarı telefonunuzdan kapatabilirsiniz: Android’de Google ayarlarındaki kullanım ve teşhis bölümünden, iPhone’da Ayarlar &gt; Gizlilik ve Güvenlik altındaki analiz ayarlarından.</li>
+<li><b>Mağaza yorumları:</b> Golden Frame’i Google Play’de ya da App Store’da puanlar veya yorumlarsanız, mağaza yorumunuzu orada kullandığınız adla bize gösterir. Biz de orada yanıt verebiliriz. Mağazalar bize ayrıca ülkeye ve cihaza göre indirme sayısı gibi, kim olduğunuzu göstermeyen toplam sayılar verir.</li>
+</ul>
+
+<h2 id="arka-plan">Arka plan taraması ve bildirim</h2>
+<p>“Günlük en iyi anlar bildirimi”ni açtıysanız ve bütün videolarınıza erişim verdiyseniz, Golden Frame yeni videolarınızı uygulama kapalıyken de inceler. Tarama yalnızca bir önceki taramadan bu yana çekilen, eklenen ya da değiştirilen videolara bakar ve onları telefonda inceler.</p>
+<p>iPhone’da ve Android 8 ve üstünde, telefonun arka plan işlerini zamanlayan bölümü bu taramayı yalnızca telefon internete bağlıyken çalıştırır. Golden Frame’in kendi kodu tarama sırasında hiçbir şey göndermez. Android’de ML Kit, yukarıda anlatılan teknik bilgiyi gönderebilir. Android’de tarama en fazla yaklaşık saatte bir çalışır, telefon pil tasarrufu yaparken daha seyrek çalışır. iPhone’da en fazla yaklaşık 12 saatte bir çalışır. Zamanını iOS belirler, çoğunlukla gece çalıştırır.</p>
+<p>Bildirimi telefonunuzun kendisi zamanlar, bir sunucudan gelmez. Günde en fazla bir bildirim gelir ve yalnızca kaç kare seçildiğini söyler. Bildirim çoğunlukla akşam 20.30 civarında gelir. Gece bulunan kareler sabah 09.00’da bildirilir.</p>
+<p>Ayarlar’daki bu anahtarı kapatınca hem bildirim hem arka plan taraması durur. Bildirimi yalnızca telefonun ayarlarından kapatırsanız tarama sürer. Taramayı durdurmak için uygulamadaki anahtarı kullanın.</p>
+
+<h2 id="yedek">Yedekler</h2>
+<ul>
+<li><b>Android:</b> Golden Frame’in verileri Google yedeğine ve telefondan telefona aktarıma girmez.</li>
+<li><b>iPhone:</b> kare önizlemeleri iCloud ve bilgisayar yedeğine girmez. Uygulamanın veritabanı ise (videoların listesi, yüz ölçümleri, seçimleriniz, ayarlar ve hata kaydı) iPhone’un iCloud ya da bilgisayar yedeğine girebilir. O yedek sizin Apple hesabınızda ya da bilgisayarınızdadır, biz göremeyiz. Uygulamayı sildikten sonra da eski yedeklerde kalabilir.</li>
+</ul>
+
+<h2 id="izinler">İzinler</h2>
+<h3>Android</h3>
+<ul>
+<li><b>Videolar</b> (Android 13 ve üstü): galerinizdeki videoları bulmak için. Uygulama yalnızca videoları okuma iznini ister. Telefon bu izni “Fotoğraflar ve videolar” adıyla gösterebilir. Android 14 ve üstünde yalnızca seçtiğiniz videolara erişim verebilirsiniz.</li>
+<li><b>Depolama</b> (Android 12 ve altı): bu sürümlerde yalnızca videolar için bir izin yoktur. Bu yüzden uygulama, videoları bulmak için telefonun depolama iznini (dosya okuma ve yazma) ister. Bu izin Android 11 ve 12’de telefondaki fotoğrafları, videoları ve ses dosyalarını okumayı kapsar. Android 10 ve altında telefonun ortak depolama alanındaki bütün dosyaları okuyup değiştirmeyi kapsar. Uygulama yalnızca videoları okur ve galeriye yalnızca sakladığınız kareleri ekler. Android 9 ve altında kareyi kaydetmek için de bu izin kullanılır. Android 10 ve üstünde kaydetmek için ayrıca izin gerekmez.</li>
+<li><b>Bildirim:</b> günlük özet için.</li>
+<li><b>Ön plan hizmeti, açılışta başlama, telefonu uyanık tutma:</b> bu izinleri, arka plan işlerini çalıştıran Android bileşeni ister. Tarama ekran kapalıyken de bitebilsin, zamanlanmış bildirim ve tarama telefon yeniden başladıktan sonra da sürsün diye kullanılır. Açılışta başlama iznini bildirim kütüphanesi de ister.</li>
+<li><b>İnternet ve ağ durumu:</b> Golden Frame’in kendi kodu internete bağlanmaz. İnternet iznini ML Kit’in yukarıda anlatılan gönderimi kullanır. Ağ durumuna, arka plan işlerini zamanlayan Android bileşeni bakar.</li>
+<li>Bildirimler için kullanılan kütüphane, sunucudan gönderilen bildirimlere yarayan Firebase Cloud Messaging parçalarını da uygulamaya ekler. Golden Frame bunu kullanmaz: sunucusu yoktur ve telefonunuzu böyle bildirimlere kaydetmez. Mağaza sayfasında görünebilecek titreşim, simge rozeti ve Google Play yükleme bilgisi izinleri de kullanılan kütüphanelerle gelir. Titreşim yalnızca bildirim gelirken, telefonunuzun ayarına göre olabilir. Öbür ikisini uygulama kullanmaz.</li>
+<li>Kamera, mikrofon, konum ve kişiler izni istenmez.</li>
+</ul>
+<h3>iPhone</h3>
+<ul>
+<li><b>Fotoğraflar:</b> videolarınızı bulmak için. iOS’ta yalnızca videolara erişim verme seçeneği yoktur. Tam erişim fotoğrafları da kapsar, ama uygulama yalnızca videolara bakar. İsterseniz yalnızca seçtiğiniz videolara erişim verebilirsiniz.</li>
+<li><b>Fotoğraflara ekleme:</b> kareyi galerinize kaydetmek için.</li>
+<li><b>Bildirim:</b> günlük özet için. iOS bu izni isterken rozet ve ses iznini de sorar. Uygulama rozet kullanmaz.</li>
+<li>Kamera, mikrofon ve konum izni istenmez.</li>
+</ul>
+<p>Android’de de iPhone’da da galeri erişimi vermeden, telefonun kendi video seçicisiyle video seçebilirsiniz. Bir kareyi saklamak için iPhone ile Android 9 ve altı yine de galeriye ekleme izni ister.</p>
+<p>İzinleri istediğiniz zaman telefonun ayarlarında Golden Frame’in sayfasından geri alabilirsiniz. Galeri erişimini geri alırsanız uygulama galerinizde yeni video aramaz. Önceden saklanan bilgiler, “Analiz verilerini sil”i kullanana ya da uygulamayı silene kadar kalır.</p>
+
+<h2 id="koruma">Verilerin korunması</h2>
+<p>Bilgiler uygulamaya ayrılmış alanda durur, başka uygulamalar bu alana ulaşamaz. Bu bilgileri telefonunuzun ekran kilidi ve kendi şifrelemesi de korur. Uygulama bunun üstüne ayrı bir şifreleme eklemez. Hesap ve sunucu olmadığı için bizde bu bilgilerin bir kopyası yoktur. ML Kit’in gönderimi şifreli bağlantıyla yapılır.</p>
+
+<h2 id="cocuklar">Çocuklar</h2>
+<p>Golden Frame çocuklara yönelik değildir. Kimseye yaşını sormaz ve çocuklardan bilerek bilgi toplamaz. Videolarınızdaki çocukların yüzleri de yalnızca telefonunuzda incelenir. Uygulama bunları hiçbir yere göndermez.</p>
+
+<h2 id="kvkk">KVKK aydınlatma metni</h2>
+<p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (KVKK) 10. maddesi gereği:</p>
+<ul>
+<li><b>Veri sorumlusu:</b> <mark class="todo">[YAYINCI ADI: doldurulacak]</mark>, <mark class="todo">[POSTA ADRESİ: doldurulacak]</mark>. E-posta: <mark class="todo">[DESTEK E-POSTASI: doldurulacak]</mark></li>
+<li><b>Telefonunuzda işlenenler:</b> videolar, kareler, yüz ölçümleri, seçimler ve ayarlar yalnızca telefonunuzda işlenir. Bu, uygulamayı açtığınızda, video seçtiğinizde ve bildirim anahtarı açıksa arka plan taramasında olur. Amacı en iyi kareleri seçip size göstermektir. Uygulama bunları bize ya da başkasına göndermez. iPhone’da veritabanı sizin iCloud ya da bilgisayar yedeğinize girebilir (bkz. <a href="#yedek">Yedekler</a>).</li>
+<li><b>Bize ulaşanlar, amacı ve hukuki sebebi:</b> Bize yazdığınız e-postaları (e-posta adresiniz ve yazdıklarınız) size yanıt vermek ve sorunu çözmek için işleriz. Mağazaların çökme raporlarını (telefon modeli, sistem ve uygulama sürümü gibi teknik ayrıntılar) hataları düzeltmek için, mağaza yorumlarını da yanıt vermek için işleriz. Bunların hukuki sebebi, temel hak ve özgürlüklerinize zarar vermemek kaydıyla meşru menfaatimizdir (KVKK m. 5/2-f). KVKK haklarınızı kullanmak için yaptığınız başvuruları ise kanuni yükümlülüğümüz gereği işleriz (m. 5/2-ç).</li>
+<li><b>Aktarım:</b> Android’de ML Kit, yukarıda yazılan teknik bilgiyi Google LLC’ye gönderir. Google bu bilgiyi doğrudan toplar ve ML Kit koşullarına göre performansı ölçmek, hataları ayıklamak, bileşenin bakımını yapıp onu geliştirmek ve kötüye kullanımı tespit etmek için kullanır. Bu bilgi bize gelmez. Bu bileşeni uygulamada kullanmamızın hukuki sebebi, yüzleri telefonda güvenilir bir bileşenle bulmaktaki meşru menfaatimizdir (m. 5/2-f). Google bu bilgiyi Türkiye dışındaki sunucularında işleyebilir. Bize yazdığınız e-postalar da e-posta hizmet sağlayıcımızın sunucularında durur. Bu sunucular da Türkiye dışında olabilir.</li>
+<li><b>Toplama yöntemi:</b> tamamen otomatik yollarla (Android’de ML Kit, mağazaların çökme raporu araçları) ve kısmen otomatik yollarla (bize gönderdiğiniz e-postalar, mağaza yorumları).</li>
+<li><b>Haklarınız (KVKK m. 11):</b> Bize başvurarak:
+<ul>
+<li>Hakkınızda bilgi işleyip işlemediğimizi öğrenebilirsiniz.</li>
+<li>İşliyorsak bu konuda bilgi isteyebilirsiniz.</li>
+<li>Bilgilerinizi neden işlediğimizi ve bu amaca uygun kullanıp kullanmadığımızı öğrenebilirsiniz.</li>
+<li>Bilgilerinizin yurt içinde ya da yurt dışında kimlere aktarıldığını öğrenebilirsiniz.</li>
+<li>Eksik ya da yanlışsa düzeltilmesini isteyebilirsiniz.</li>
+<li>KVKK m. 7’deki şartlarla silinmesini ya da yok edilmesini isteyebilirsiniz.</li>
+<li>Düzeltme ya da silmenin, bilgilerin aktarıldığı kişilere de bildirilmesini isteyebilirsiniz.</li>
+<li>Yalnızca otomatik sistemlerle yapılan bir analizin aleyhinize bir sonuç doğurmasına itiraz edebilirsiniz.</li>
+<li>Kanuna aykırı işleme yüzünden zarara uğradıysanız zararın giderilmesini isteyebilirsiniz.</li>
+</ul>
+Bunlara ek olarak bilgilerinizin bir kopyasını isteyebilir, kullanımının sınırlanmasını isteyebilir ya da kullanımına itiraz edebilirsiniz.</li>
+<li><b>Başvuru:</b> Başvurunuzu yazılı olarak <mark class="todo">[POSTA ADRESİ: doldurulacak]</mark> adresine gönderebilirsiniz. Güvenli elektronik imza ya da mobil imzayla imzalayıp <mark class="todo">[DESTEK E-POSTASI: doldurulacak]</mark> adresine de gönderebilirsiniz. Daha önce bize yazdığınız ve kayıtlarımızda bulunan e-posta adresinizden de başvurabilirsiniz. Başvuruda adınız soyadınız, T.C. kimlik numaranız (yabancıysanız uyruğunuz ve pasaport numaranız), tebligat adresiniz ve talebiniz yer almalıdır. Başvurunuzu en geç 30 gün içinde ücretsiz yanıtlarız. Başka her soru için e-posta yazmanız yeterlidir.</li>
+<li><b>Şikâyet:</b> Başvurunuz reddedilirse, yanıtımızı yetersiz bulursanız ya da 30 gün içinde yanıt vermezsek, yanıtımızı öğrendiğiniz tarihten başlayarak 30 gün, her durumda başvuru tarihinden başlayarak 60 gün içinde Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz (KVKK m. 14). Türkiye dışında yaşıyorsanız yaşadığınız yerin veri koruma kurumuna şikâyette bulunabilirsiniz.</li>
+<li><b>Telefonunuzdaki bilgiler ve Google:</b> Telefonunuzda kalan bilgilere biz ulaşamayız. Bunların çoğunu Ayarlar’daki “Analiz verilerini sil” ile hemen silebilirsiniz. Videoların listesi ve ayarlar ancak uygulamayı silince silinir. ML Kit’in Google’a gönderdiği bilgi için Google’a başvurabilirsiniz.</li>
+</ul>
+
+<h2 id="degisiklikler">Değişiklikler</h2>
+<p>Golden Frame’in işlediği bilgiler değişirse (örneğin uygulama içi satın alma eklenirse) bu sayfayı, değişiklik uygulamaya gelmeden önce güncelleriz ve yukarıdaki tarihi değiştiririz.</p>
+
+</main>
+</body>
+</html>
