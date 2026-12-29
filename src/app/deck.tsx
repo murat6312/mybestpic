@@ -13,8 +13,6 @@ import { BackCard, SwipeCard, type SwipeDirection } from '../features/deck/Swipe
 import { t } from '../i18n/i18n';
 import { colors, spacing } from '../theme';
 
-const now = () => Date.now();
-
 /** Everything reviewed (across all videos, not just this one): tonight's digest has nothing left to say. */
 async function cancelDigestIfAllReviewed() {
   if (!(await deck()).length) await cancelPendingDigest();
@@ -53,16 +51,12 @@ export default function Deck() {
   const [cards, setCards] = useState<DeckCard[] | null>(null);
   const [lastSkipped, setLastSkipped] = useState<DeckCard | null>(null);
   const [toast, setToast] = useState<{ text: string; settings?: boolean } | null>(null);
-  const shownAt = useRef(0);
   const position = useRef(0);
   /** Cards already being handled; a late gesture callback must not handle them twice. */
   const handled = useRef(new Set<number>());
 
   useEffect(() => {
-    deck(assetId).then((rows) => {
-      setCards(rows);
-      shownAt.current = now();
-    });
+    deck(assetId).then(setCards);
   }, [assetId]);
 
   const cardWidth = width - spacing.lg * 2;
@@ -79,12 +73,10 @@ export default function Deck() {
       if (!current || handled.current.has(current.id)) return;
       handled.current.add(current.id);
       setCards((list) => list?.filter((c) => c.id !== current.id) ?? list);
-      const dwell = now() - shownAt.current;
-      shownAt.current = now();
       const deckPosition = position.current++;
 
       if (direction === 'left') {
-        await recordSwipe(current.id, 'left', deckPosition, dwell, null);
+        await recordSwipe(current.id, 'left', deckPosition, null);
         setLastSkipped(current);
         await cancelDigestIfAllReviewed();
         return;
@@ -105,7 +97,7 @@ export default function Deck() {
       }
       try {
         const saved = await FrameAnalyzer.exportFrame(current.asset_id, current.time_ms);
-        await recordSwipe(current.id, 'right', deckPosition, dwell, saved);
+        await recordSwipe(current.id, 'right', deckPosition, saved);
         showToast(t('deck.savedToast'));
         await cancelDigestIfAllReviewed();
       } catch (error) {

@@ -48,7 +48,9 @@
     "ios": "expo run:ios",
     "test": "jest",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:store": "node scripts/store-check.js",
+    "eas-build-pre-install": "node scripts/store-check.js"
   },
   "private": true,
   "jest": {

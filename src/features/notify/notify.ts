@@ -27,6 +27,20 @@ export function notificationsEnabled(): boolean {
   return Storage.getItemSync(ENABLED_KEY) === '1';
 }
 
+const isGranted = (response: Notifications.NotificationPermissionsStatus) =>
+  response.granted || response.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+
+/** The app switch is on and the phone still allows notifications (they can be turned off in the phone's settings). */
+export async function notificationsAllowed(): Promise<boolean> {
+  return notificationsEnabled() && isGranted(await Notifications.getPermissionsAsync());
+}
+
+/** The phone no longer shows the permission prompt; only its settings can turn notifications back on. */
+export async function notificationsBlocked(): Promise<boolean> {
+  const response = await Notifications.getPermissionsAsync();
+  return !isGranted(response) && !response.canAskAgain;
+}
+
 export async function enableNotifications(): Promise<boolean> {
   if (Platform.OS === 'android') {
     // Android 13+ shows the permission prompt only once a channel exists.
@@ -35,9 +49,7 @@ export async function enableNotifications(): Promise<boolean> {
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }
-  const response = await Notifications.requestPermissionsAsync();
-  const granted =
-    response.granted || response.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+  const granted = isGranted(await Notifications.requestPermissionsAsync());
   Storage.setItemSync(ENABLED_KEY, granted ? '1' : '0');
   return granted;
 }

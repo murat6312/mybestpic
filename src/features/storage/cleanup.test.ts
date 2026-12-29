@@ -16,7 +16,7 @@ jest.mock('../../../modules/frame-analyzer', () => ({ __esModule: true, default:
 // eslint-disable-next-line import/first
 import { db, deck, listVideos, queuedVideos, recordSwipe, saveCandidates, upsertVideo } from '../../db/db';
 // eslint-disable-next-line import/first
-import { disk as mockDisk } from '../../test/fakeFileSystem';
+import { disk as mockDisk, modified as mockModified } from '../../test/fakeFileSystem';
 // eslint-disable-next-line import/first
 import { recentErrors, recordError } from '../errors/errorLog';
 // eslint-disable-next-line import/first
@@ -38,7 +38,7 @@ async function analysed(assetId: string, cards: string[], analysedDaysAgo = 0) {
 async function swipe(cardPath: string, decision: 'left' | 'right', daysAgo: number) {
   const row = (await deck()).find((c) => c.card_path === cardPath)!;
   jest.setSystemTime(NOW - daysAgo * DAY);
-  await recordSwipe(row.id, decision, 0, 100, decision === 'right' ? 'gallery-1' : null);
+  await recordSwipe(row.id, decision, 0, decision === 'right' ? 'gallery-1' : null);
   jest.setSystemTime(NOW);
 }
 
@@ -46,6 +46,7 @@ beforeEach(() => {
   jest.useFakeTimers({ now: NOW });
   db().execSync('DELETE FROM swipes; DELETE FROM candidates; DELETE FROM videos;');
   mockDisk.clear();
+  mockModified.clear();
 });
 afterEach(() => jest.useRealTimers());
 
@@ -84,6 +85,36 @@ it('deletes the copy of a picked video once its frames are all reviewed', async 
 
   expect(mockDisk.has(done)).toBe(false);
   expect(mockDisk.has(waiting)).toBe(true);
+});
+
+it('collects picker copies no video points to once they are a day old, and keeps copies in use', async () => {
+  // iOS with full access analyses the library asset; a copy the picker wrote anyway belongs to nobody.
+  const old = 'file:///cache/ImagePicker/old-orphan.mov';
+  const fresh = 'file:///cache/ImagePicker/just-picked.mov';
+  const inUse = 'file:///cache/ImagePicker/in-use.mov';
+  for (const [uri, age] of [[old, 2 * DAY], [fresh, 60 * 60 * 1000], [inUse, 5 * DAY]] as const) {
+    mockDisk.set(uri, 30_000_000);
+    mockModified.set(uri, NOW - age);
+  }
+  await upsertVideo(inUse, NOW, 5000);
+
+  await cleanUp(NOW);
+
+  expect(mockDisk.has(old)).toBe(false);
+  expect(mockDisk.has(fresh)).toBe(true);
+  expect(mockDisk.has(inUse)).toBe(true);
+});
+
+it('Delete analysis data also empties the picker folder and counts it in the space used', async () => {
+  const orphan = 'file:///cache/ImagePicker/orphan.mov';
+  mockDisk.set(orphan, 40_000_000);
+  mockModified.set(orphan, NOW);
+  expect(await storageUsed()).toBe(40_000_000);
+
+  await clearAnalysisData();
+
+  expect(mockDisk.has(orphan)).toBe(false);
+  expect(await storageUsed()).toBe(0);
 });
 
 it('clears all analysis data without analysing the same videos again', async () => {

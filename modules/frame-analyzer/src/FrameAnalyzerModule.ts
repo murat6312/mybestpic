@@ -17,6 +17,8 @@ declare class FrameAnalyzerModule extends NativeModule<FrameAnalyzerModuleEvents
   renderCard(uri: string, timeMs: number, maxSide: number): Promise<string>;
   /** Saves the full-resolution frame to the gallery with the capture date; returns the new asset URI. */
   exportFrame(uri: string, timeMs: number): Promise<string>;
+  /** iOS only: keeps a folder (a plain path) and its contents out of iCloud and computer backups. */
+  excludeFromBackup(path: string): void;
 }
 
 export default requireNativeModule<FrameAnalyzerModule>('FrameAnalyzer');

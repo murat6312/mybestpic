@@ -29,6 +29,16 @@ public class FrameAnalyzerModule: Module {
       Self.cardsDirectory.absoluteString
     }
 
+    // Keeps a folder and everything in it (the SQLite databases with their -wal and -shm files) out of
+    // iCloud and computer backups. Created first, so it can run before the first database is opened.
+    Function("excludeFromBackup") { (path: String) throws in
+      var dir = URL(fileURLWithPath: path, isDirectory: true)
+      try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try dir.setResourceValues(values)
+    }
+
     AsyncFunction("getVideoInfo") { (uri: String) async throws -> [String: Any] in
       let asset = try await VideoAssets.load(uri)
       let duration = try await asset.load(.duration)

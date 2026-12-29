@@ -3,15 +3,18 @@ import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 
 import { scanLibrary, videoAccess } from '../library/library';
-import { scheduleDigest } from '../notify/notify';
+import { notificationsAllowed, scheduleDigest } from '../notify/notify';
 import { processQueue } from './queue';
 
 export const BACKGROUND_SCAN_TASK = 'mybestpic-background-scan';
 
 // Must run at module scope (imported from the app entry) so headless launches find the task.
+// The scan only feeds the daily notification: with notifications off in the phone's settings it stops too.
 TaskManager.defineTask(BACKGROUND_SCAN_TASK, async () => {
   try {
-    if ((await videoAccess()) !== 'all') return BackgroundTask.BackgroundTaskResult.Success;
+    if (!(await notificationsAllowed()) || (await videoAccess()) !== 'all') {
+      return BackgroundTask.BackgroundTaskResult.Success;
+    }
     await scanLibrary();
     await processQueue();
     await scheduleDigest();

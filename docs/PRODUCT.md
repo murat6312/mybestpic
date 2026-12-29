@@ -33,3 +33,9 @@ Cloud processing, accounts, server, ads, analytics SDKs, a trained "beauty" mode
 - Frames are ranked within one clip; "best" means the best pose and moment, not a beauty score. Never show a numeric beauty rating.
 - Every feature ships on Android and iOS.
 - Videos and frames never leave the device. On Android, ML Kit sends Google technical usage data (device details, errors, a per-installation identifier, no images); the in-app privacy texts say so.
+
+## Decisions
+
+- **No backups (29 Dec 2026).** No app data goes into a backup on either platform: Android excludes everything from cloud backup and device transfer, and on iPhone the card folder and the whole SQLite folder (databases with their `-wal`/`-shm` files) are excluded from iCloud and computer backups. Face measurements have no reason to reach iCloud. The consequence is accepted: on a new phone the "Saved" list starts empty; the photos saved to the gallery stay with the gallery.
+- **Only data the app uses (29 Dec 2026).** The viewing time per card was stored but never read, so it was dropped (database migration 1). Swipes keep the decision, its time, the card's place in the deck and the saved photo's ID.
+- **Storage permission (29 Dec 2026).** `WRITE_EXTERNAL_STORAGE` is declared only up to Android 9 (`plugins/withStoragePermission.js`): saving a frame needs it there, from Android 10 the app adds its photos through MediaStore. `requestLegacyExternalStorage` stays. It only matters on Android 10, where expo-media-library uses its legacy code paths (file paths from the `DATA` column) and its config plugin sets the flag on purpose; no Android 10 device or emulator image is available to prove the app works without it.

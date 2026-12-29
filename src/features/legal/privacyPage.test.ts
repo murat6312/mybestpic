@@ -22,6 +22,8 @@ const SERVICES: [RegExp, string][] = [
 ];
 /** Ways the app's own code could reach the internet. The policy says it never does. */
 const NETWORK = /\bfetch\(|XMLHttpRequest|WebSocket|URLSession|HttpURLConnection|okhttp|getExpoPushTokenAsync|getDevicePushTokenAsync|Linking\.openURL/i;
+/** The one allowed exception: Settings hands the policy page's address to the browser. */
+const POLICY_LINK = /Linking\.openURL\(policyUrl\)/g;
 
 const code = [...files('src', /\.tsx?$/), ...files('modules', /\.(tsx?|kt|swift)$/)].filter((f) => !/\.test\.|[\\/]test[\\/]/.test(f));
 const libraries = [
@@ -42,7 +44,7 @@ describe('the privacy policy pages', () => {
   });
 
   it('the app code itself makes no internet connection, as both pages say', () => {
-    expect(code.filter((f) => NETWORK.test(read(f)))).toEqual([]);
+    expect(code.filter((f) => NETWORK.test(read(f).replace(POLICY_LINK, '')))).toEqual([]);
   });
 
   it('the in-app privacy text names the same services as the pages', () => {

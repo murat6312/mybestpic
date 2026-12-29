@@ -105,6 +105,7 @@
         }
       ],
       "./plugins/withNoBackup",
+      "./plugins/withStoragePermission",
       [
         "expo-build-properties",
         {

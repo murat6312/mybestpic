@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import Storage from 'expo-sqlite/kv-store';
@@ -93,6 +94,16 @@ export async function scanLibrary({ access = 'all' as Access, now = Date.now() }
 }
 
 /** Lets the user choose videos with the system picker (works without library access). */
+function removeCopy(uri: string): void {
+  try {
+    const copy = new File(uri);
+    if (copy.exists) copy.delete();
+  } catch (error) {
+    // The clean-up collects copies that could not be deleted here.
+    console.warn('could not delete picker copy', uri, error);
+  }
+}
+
 export async function pickVideos(now = Date.now()): Promise<number> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['videos'],
@@ -105,6 +116,8 @@ export async function pickVideos(now = Date.now()): Promise<number> {
   for (const asset of result.assets) {
     // iOS with full access: the library asset keeps date and location and needs no copy.
     const id = libraryReadable && asset.assetId ? `ph://${asset.assetId}` : asset.uri;
+    // The picker copied the whole video into the cache anyway; nothing points to that copy.
+    if (id !== asset.uri) removeCopy(asset.uri);
     const durationMs = asset.duration ?? 0;
     await upsertVideo(id, now, durationMs, lengthStatus(durationMs));
   }

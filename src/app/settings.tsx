@@ -1,13 +1,21 @@
 import * as MediaLibrary from 'expo-media-library';
 import { Link, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, AppState, Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { registerBackgroundScan, unregisterBackgroundScan } from '../features/analysis/background';
 import { catchUp } from '../features/analysis/catchUp';
 import { useProgress } from '../features/analysis/progressStore';
 import { videoAccess, type Access } from '../features/library/library';
-import { cancelPendingDigest, disableNotifications, enableNotifications, notificationsEnabled } from '../features/notify/notify';
+import { privacyPolicyUrl } from '../features/legal/links';
+import {
+  cancelPendingDigest,
+  disableNotifications,
+  enableNotifications,
+  notificationsAllowed,
+  notificationsBlocked,
+  notificationsEnabled,
+} from '../features/notify/notify';
 import { clearAnalysisData, storageUsed } from '../features/storage/cleanup';
 import { i18n, t } from '../i18n/i18n';
 import { colors, spacing } from '../theme';
@@ -20,22 +28,42 @@ const ACCESS_LABEL: Record<Access, string> = {
 
 export default function Settings() {
   const [notify, setNotify] = useState(notificationsEnabled());
+  /** The app switch is on but the phone's settings block notifications. */
+  const [offInPhone, setOffInPhone] = useState(false);
   const [access, setAccess] = useState<Access | null>(null);
   const [usedBytes, setUsedBytes] = useState<number | null>(null);
   const analysing = useProgress((state) => state.running);
+  const policyUrl = privacyPolicyUrl(i18n.locale);
+
+  const refreshNotify = useCallback(async () => {
+    const allowed = await notificationsAllowed();
+    setNotify(allowed);
+    setOffInPhone(notificationsEnabled() && !allowed);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
       videoAccess().then(setAccess);
       storageUsed().then(setUsedBytes);
-    }, []),
+      refreshNotify();
+      // Coming back from the phone's settings: show what was changed there.
+      const appState = AppState.addEventListener('change', (state) => {
+        if (state !== 'active') return;
+        refreshNotify();
+        videoAccess().then(setAccess);
+      });
+      return () => appState.remove();
+    }, [refreshNotify]),
   );
 
   async function toggleNotify(value: boolean) {
     if (value) {
       const granted = await enableNotifications();
       setNotify(granted);
+      setOffInPhone(false);
       if (granted) await registerBackgroundScan();
+      // The phone no longer asks; only its settings can allow notifications again.
+      else if (await notificationsBlocked()) await Linking.openSettings();
     } else {
       await disableNotifications();
       setNotify(false);
@@ -72,7 +100,7 @@ export default function Settings() {
         <View style={styles.row}>
           <View style={styles.rowText}>
             <Text style={styles.label}>{t('settings.notifications')}</Text>
-            <Text style={styles.hint}>{t('settings.notificationsHint')}</Text>
+            <Text style={styles.hint}>{t(offInPhone ? 'settings.notificationsOffInPhone' : 'settings.notificationsHint')}</Text>
           </View>
           <Switch value={notify} onValueChange={toggleNotify} />
         </View>
@@ -95,6 +123,11 @@ export default function Settings() {
           </Text>
         )}
       </Pressable>
+      {policyUrl && (
+        <Pressable style={styles.card} onPress={() => Linking.openURL(policyUrl)} accessibilityRole="link">
+          <Text style={styles.label}>{t('settings.privacyPolicy')}</Text>
+        </Pressable>
+      )}
       <Text style={styles.privacy}>{t('settings.privacy')}</Text>
     </View>
   );

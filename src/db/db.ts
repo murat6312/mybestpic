@@ -36,6 +36,8 @@ let database: SQLite.SQLiteDatabase | null = null;
 const MIGRATIONS = [
   // Interrupted analyses (the process died) per video, so a video that crashes the app is not retried forever.
   'ALTER TABLE videos ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;',
+  // Viewing time per card was stored but never used; the app keeps no data it does not need.
+  'ALTER TABLE swipes DROP COLUMN dwell_ms;',
 ];
 
 function migrate(conn: SQLite.SQLiteDatabase): void {
@@ -73,7 +75,7 @@ export function db(): SQLite.SQLiteDatabase {
         candidate_id INTEGER NOT NULL UNIQUE,
         decision TEXT NOT NULL,
         deck_position INTEGER NOT NULL,
-        dwell_ms INTEGER NOT NULL,
+        dwell_ms INTEGER NOT NULL, -- dropped again by migration 1
         created_at INTEGER NOT NULL,
         saved_asset_id TEXT
       );
@@ -196,13 +198,12 @@ export async function recordSwipe(
   candidateId: number,
   decision: 'right' | 'left',
   deckPosition: number,
-  dwellMs: number,
   savedAssetId: string | null,
 ): Promise<void> {
   await db().runAsync(
-    `INSERT OR REPLACE INTO swipes (candidate_id, decision, deck_position, dwell_ms, created_at, saved_asset_id)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    candidateId, decision, deckPosition, Math.round(dwellMs), Date.now(), savedAssetId,
+    `INSERT OR REPLACE INTO swipes (candidate_id, decision, deck_position, created_at, saved_asset_id)
+     VALUES (?, ?, ?, ?, ?)`,
+    candidateId, decision, deckPosition, Date.now(), savedAssetId,
   );
 }
 

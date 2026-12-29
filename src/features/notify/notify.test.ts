@@ -2,6 +2,7 @@
 /** The daily digest against a real SQLite database: what it counts and what it says. */
 const mockStore = new Map<string, string>();
 const mockScheduled: { content: { body: string } }[] = [];
+const mockPermission = { granted: true, canAskAgain: true, ios: undefined as { status: number } | undefined };
 
 jest.mock('expo-sqlite', () => require('../../test/fakeSqlite'));
 jest.mock('expo-sqlite/kv-store', () => ({
@@ -19,6 +20,8 @@ jest.mock('expo-notifications', () => ({
   },
   cancelScheduledNotificationAsync: async () => {},
   SchedulableTriggerInputTypes: { DATE: 'date' },
+  IosAuthorizationStatus: { PROVISIONAL: 3 },
+  getPermissionsAsync: async () => mockPermission,
 }));
 
 // eslint-disable-next-line import/first
@@ -26,7 +29,7 @@ import { saveCandidates, upsertVideo } from '../../db/db';
 // eslint-disable-next-line import/first
 import { i18n } from '../../i18n/i18n';
 // eslint-disable-next-line import/first
-import { scheduleDigest } from './notify';
+import { notificationsAllowed, scheduleDigest } from './notify';
 
 /** A video recorded at `recordedAt`, analysed at `analysedAt` with `frames` frames. */
 async function found(id: string, recordedAt: Date, analysedAt: Date, frames: number) {
@@ -65,4 +68,30 @@ it('counts only the frames found since the last digest and names the right days'
   // Day 3, late night: delivered tomorrow morning, about yesterday's video.
   await found('late', new Date(2026, 11, 24, 23), new Date(2026, 11, 24, 23, 30), 1);
   expect(await digestAt(new Date(2026, 11, 24, 23, 30))).toBe("We picked 1 great frame from yesterday's videos.");
+});
+
+describe('whether the daily notification (and with it the background scan) is on', () => {
+  afterEach(() => {
+    mockStore.set('notify.enabled', '1');
+    Object.assign(mockPermission, { granted: true, ios: undefined });
+  });
+
+  it('is on when the app switch is on and the phone allows notifications', async () => {
+    expect(await notificationsAllowed()).toBe(true);
+  });
+
+  it('is off when notifications were turned off in the phone settings, whatever the app switch says', async () => {
+    mockPermission.granted = false;
+    expect(await notificationsAllowed()).toBe(false);
+  });
+
+  it('counts a provisional iPhone permission as allowed', async () => {
+    Object.assign(mockPermission, { granted: false, ios: { status: 3 } });
+    expect(await notificationsAllowed()).toBe(true);
+  });
+
+  it('is off when the app switch is off', async () => {
+    mockStore.set('notify.enabled', '0');
+    expect(await notificationsAllowed()).toBe(false);
+  });
 });

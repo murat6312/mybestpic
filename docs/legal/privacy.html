@@ -68,13 +68,13 @@ E-mail: <mark class="todo">[SUPPORT E-MAIL: to be filled in]</mark></p>
 <p>On iPhone, if the original of a video is stored only in iCloud, iOS downloads it from iCloud to the phone when the video is checked (also during the background scan) or when you save a frame from it. This can use mobile data. The download happens between your iCloud account and Apple, and we receive nothing.</p>
 
 <h2 id="kept">What is kept on your phone</h2>
-<p>The following is kept on your phone, in the app’s own storage. On iPhone, part of it can also be included in your own iCloud or computer backup (see <a href="#backup">Backups</a>).</p>
+<p>The following is kept only on your phone, in the app’s own storage. None of it goes into a backup (see <a href="#backup">Backups</a>).</p>
 <ul>
 <li><b>The list of videos:</b> each video’s ID in the gallery, its recording time, its length, how far the check got, when it was checked and how many tries it took. Videos skipped for being too short or too long are listed too. For a video you picked yourself, the ID is the path of the app’s copy (on iPhone with full access, the video’s gallery ID), and the time is when you picked it.</li>
-<li><b>Video copies:</b> videos in your gallery are not copied. If you pick a video yourself with the phone’s video picker, the app keeps the full copy the picker makes until you have kept or skipped its frames. When it is deleted is explained below.</li>
+<li><b>Video copies:</b> videos in your gallery are not copied. If you pick a video yourself with the phone’s video picker, the app keeps the full copy the picker makes until you have kept or skipped its frames. When it is deleted is explained below. On iPhone, if you gave access to all your videos, the app reads the video from your gallery and deletes the picker’s copy at once.</li>
 <li><b>The frames found:</b> previews of up to 5 frames per video (at most 1080 pixels on the long side). A preview shows everyone in the frame.</li>
 <li><b>Face measurements:</b> the measurements above for the main face in each of those frames (the largest face in the frame), the sharpness of the frame and, on iPhone, its image quality score. Each frame’s time in the video and its overall score are kept too. The measurements of the other faces are never stored.</li>
-<li><b>Your choices:</b> whether you kept or skipped a frame, when you did it, its place in the review order, how long you looked at it, and the ID of the photo saved to your gallery. They are used for the “Saved” screen and so that a frame is not shown to you twice. How long you looked at a frame is recorded but not used for anything yet.</li>
+<li><b>Your choices:</b> whether you kept or skipped a frame, when you did it, its place in the review order and the ID of the photo saved to your gallery. They are used for the “Saved” screen and so that a frame is not shown to you twice.</li>
 <li><b>Settings:</b> whether notifications are on and when the last notification and the last scan happened.</li>
 <li><b>Error log:</b> a technical record of the last 5 unexpected errors in the app. It contains no images and is never sent anywhere.</li>
 </ul>
@@ -83,12 +83,11 @@ E-mail: <mark class="todo">[SUPPORT E-MAIL: to be filled in]</mark></p>
 <ul>
 <li>The preview of a frame you swipe left to skip is deleted after 1 day (it is not deleted at once, so that “Undo” still works). The frame’s measurements and your choice stay.</li>
 <li>Frames you never swiped either way are deleted with their measurements 30 days after the video was checked.</li>
-<li>The copy of a video you picked yourself is deleted 1 day after you have kept or skipped all of its frames. If you never swipe them, it is deleted with them after 30 days. If no frame was found or the video could not be checked, it is deleted without waiting.</li>
-<li>On iPhone, if you gave access to all your videos, the video picker also writes a full copy of each picked video into the app’s cache folder. The app does not use or delete this copy, and neither the rules on this page nor “Delete analysis data” remove it. iOS may clear that cache when the phone runs low on space, and deleting the app removes it.</li>
+<li>The copy of a video you picked yourself is deleted 1 day after you have kept or skipped all of its frames. If you never swipe them, it is deleted with them after 30 days. If no frame was found or the video could not be checked, it is deleted without waiting. A picker copy that belongs to no video is deleted after 1 day.</li>
 <li>The previews, measurements and choices of frames you kept stay, with no time limit, so they can be shown on the “Saved” screen. The measurements and choices of frames you skipped stay too. All of this stays until you use “Delete analysis data” or delete the app. The list of videos is kept until you delete the app.</li>
 <li>These deletions happen the first time you open the app after the time is up. Smaller copies of previews can stay in the app’s own image cache for a while longer. They are removed when the cache needs the space or the phone runs low on storage, and at the latest when you delete the app.</li>
-<li><b>“Delete analysis data”</b> in Settings deletes at once all frames, measurements, choices, the video copies the app keeps track of, and the error log. It does not reach the smaller copies in the image cache or, on iPhone, the picker copy described above. The list of videos (ID, date, length) and the settings stay, so the same videos are not checked again. Photos you saved to your gallery are not touched.</li>
-<li>Deleting the app deletes all of its data on the phone. Photos saved to your gallery and iPhone backups made earlier stay. On iPhone, “Offload App” in Settings &gt; General &gt; iPhone Storage removes the app but keeps its documents and data on the phone. To delete the data as well, use “Delete App” in the same place.</li>
+<li><b>“Delete analysis data”</b> in Settings deletes at once all frames, measurements, choices, every copy made by the video picker, and the error log. It does not reach the smaller copies in the image cache. The list of videos (ID, date, length) and the settings stay, so the same videos are not checked again. Photos you saved to your gallery are not touched.</li>
+<li>Deleting the app deletes all of its data on the phone. Photos saved to your gallery stay. On iPhone, “Offload App” in Settings &gt; General &gt; iPhone Storage removes the app but keeps its documents and data on the phone. To delete the data as well, use “Delete App” in the same place.</li>
 </ul>
 
 <h2 id="photos">Photos you save</h2>
@@ -122,19 +121,20 @@ E-mail: <mark class="todo">[SUPPORT E-MAIL: to be filled in]</mark></p>
 <p>If you turned on the “Daily best-moments notification” and gave access to all your videos, Golden Frame also checks your new videos while the app is closed. The scan only looks at videos recorded, added or changed since the previous scan, and checks them on the phone.</p>
 <p>On iPhone and on Android 8 and later, the part of the phone that schedules background work runs this scan only while the phone is connected to the internet. Golden Frame’s own code sends nothing during the scan. On Android, ML Kit may send the technical data described above. On Android it runs at most about once an hour, and less often when the phone is saving battery. On iPhone it runs at most about every 12 hours, at a time iOS chooses, usually at night.</p>
 <p>The notification is scheduled by your phone itself; it does not come from a server. You get at most one a day, and it only says how many frames were picked. It usually arrives around 8:30 PM. Frames found late at night are announced at 9 AM.</p>
-<p>Turning this switch off in Settings stops both the notification and the background scan. If you turn notifications off only in the phone’s settings, the scan goes on. To stop it, use the switch in the app.</p>
+<p>Turning this switch off in Settings, or turning notifications off in the phone’s settings, stops both the notification and the background scan.</p>
 
 <h2 id="backup">Backups</h2>
 <ul>
 <li><b>Android:</b> Golden Frame’s data is left out of Google backups and of phone-to-phone transfers.</li>
-<li><b>iPhone:</b> frame previews are left out of iCloud and computer backups. The app’s database (the list of videos, face measurements, your choices, settings and the error log) can be part of your iPhone’s iCloud or computer backup. That backup is in your Apple account or on your computer, and we cannot see it. It can stay in older backups after you delete the app.</li>
+<li><b>iPhone:</b> Golden Frame’s data is left out of iCloud and computer backups.</li>
 </ul>
+<p>So on a new phone the “Saved” list starts empty. Photos you saved to your gallery are part of your gallery and stay where they are.</p>
 
 <h2 id="permissions">Permissions</h2>
 <h3>Android</h3>
 <ul>
 <li><b>Videos</b> (Android 13 and later): to find the videos in your gallery. The app asks to read videos only; the phone may show this permission as “Photos and videos”. On Android 14 and later you can give access to selected videos only.</li>
-<li><b>Storage</b> (Android 12 and earlier): these versions have no video-only permission, so the app asks for the phone’s storage permission (reading and writing files) to find your videos. On Android 11 and 12 it covers reading the photos, videos and audio files on the phone. On Android 10 and earlier it covers reading and changing all files in the phone’s shared storage. The app only reads videos and only adds the frames you keep to your gallery. On Android 9 and earlier this permission is also used to save a frame. From Android 10 on, saving a frame needs no further permission.</li>
+<li><b>Storage</b> (Android 12 and earlier): these versions have no video-only permission, so the app asks for the phone’s permission to read storage to find your videos. On Android 11 and 12 it covers reading the photos, videos and audio files on the phone. On Android 10 and earlier it covers reading all files in the phone’s shared storage. On Android 9 and earlier the same permission also covers changing those files; the app uses this only to add a frame you keep to your gallery. From Android 10 on, no write permission is asked for. The app only reads videos.</li>
 <li><b>Notifications:</b> for the daily summary.</li>
 <li><b>Run foreground service, run at startup, prevent phone from sleeping:</b> the Android component that runs background work asks for these, so that a scan can finish while the screen is off and the scheduled notification and the scan keep working after the phone restarts. The notification library also asks to run at startup.</li>
 <li><b>Internet and network state:</b> Golden Frame’s own code never connects to the internet. The internet permission is used by ML Kit for what it sends, as described above. The network state is read by the Android component that schedules background work.</li>

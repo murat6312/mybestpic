@@ -29,6 +29,7 @@ export function openDatabaseSync(name: string) {
   return {
     execSync: (sql: string) => db.exec(sql),
     getFirstSync: <T>(sql: string, ...p: unknown[]) => (db.prepare(sql).get(...clean(p)) ?? null) as T | null,
+    getAllSync: <T>(sql: string, ...p: unknown[]) => db.prepare(sql).all(...clean(p)) as T[],
     runAsync: async (sql: string, ...p: unknown[]) => {
       db.prepare(sql).run(...clean(p));
     },
