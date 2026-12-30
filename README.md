@@ -98,7 +98,7 @@ Verified on the Android emulator (API 36); the full test matrix is in [docs/TEST
 - Swipe right saves a full-resolution JPEG with the original capture date; swipe left and undo are stored correctly.
 - Background task runs while the app is closed and analyses new videos; daytime finds schedule the digest for 20:30, reviewing everything cancels it, and tapping the notification opens the deck.
 
-iOS: the Swift module compiles in an EAS iOS simulator build. Device testing waits for an Apple Developer account.
+iOS: the app, including the Swift module, compiles in an EAS iOS simulator build (last checked 30 Dec 2026 on commit 31dd67e, profile `ios-simulator`). It has not been run on a simulator or a device; device testing waits for an Apple Developer account.
 
 Next:
 - [ ] iOS device testing

@@ -116,3 +116,10 @@ Two independent reviews of 7d0c578 found problems in the notification switch, th
 | "Preparing the videos you picked…" shows and Pick is disabled while a 25 MB pick is stored; afterwards Pick is active again and the video has 5 frames | pass |
 | Last review round (new build): analysis data deleted (33.7 → 0.0 MB), then a 29 MB video picked → the empty card says "Looking through your videos" next to "Preparing the videos you picked…" (no longer "Pick a video below"), Pick disabled; the video is analysed (2 frames) through the new length check, no errors in the log. A failing pick ("A video you picked could not be opened…") could not be triggered on the emulator; it is code-checked only | pass |
 | Review fix (new build): while the picker was open a new video was added to the gallery, then a 29 MB video was picked. The picked video's run started with only that video; the gallery video was found during it ("Waiting to be checked") and was analysed in the same run right after (2 + 5 frames). The card said "Looking through your videos" the whole time | pass |
+
+## 2026-12-30 — iOS compile check (EAS, profile `ios-simulator`)
+
+| Check | Result |
+|---|---|
+| EAS iOS simulator build of commit 31dd67e (includes the Swift `excludeFromBackup` function from 7d0c578), build 1078d68c-31ee-45e3-a966-b6b6023651ec, about 7 minutes | pass (compiles) |
+| Running it on a simulator or an iPhone | not done: nothing on iOS has been run, only compiled |
