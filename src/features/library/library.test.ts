@@ -2,12 +2,14 @@
  * Library scan against a fake media store that behaves like Android's: modification times are
  * stored in whole seconds, so many videos saved in the same second share one value.
  */
-type Row = { id: string; creationTime: number; modificationTime: number; duration: number };
+type Row = { id: string; creationTime: number; modificationTime: number; duration: number | null };
 
 const mockRows: Row[] = [];
 const mockStore = new Map<string, string>();
 const mockQueued = new Set<string>();
 const mockStatus = new Map<string, string>();
+/** Lengths only the video itself knows (Android 9 and older leave them out of the query). */
+const mockLengths = new Map<string, number>();
 
 jest.mock('expo-media-library', () => {
   const AssetField = { CREATION_TIME: 'creationTime', MODIFICATION_TIME: 'modificationTime', MEDIA_TYPE: 'mediaType' };
@@ -33,7 +35,16 @@ jest.mock('expo-media-library', () => {
         .map((r) => ({ ...r, mediaType: 'video' }));
     }
   }
-  return { AssetField, MediaType: { VIDEO: 'video' }, Query };
+  class Asset {
+    assetId: string;
+    constructor(assetId: string) {
+      this.assetId = assetId;
+    }
+    async getDuration() {
+      return mockLengths.get(this.assetId) ?? null;
+    }
+  }
+  return { AssetField, MediaType: { VIDEO: 'video' }, Query, Asset };
 });
 jest.mock('expo-sqlite/kv-store', () => ({
   __esModule: true,
@@ -68,6 +79,22 @@ beforeEach(() => {
   mockStore.clear();
   mockQueued.clear();
   mockStatus.clear();
+  mockLengths.clear();
+});
+
+it('leaves a video whose length nobody knows to the analysis instead of calling it too short', async () => {
+  const id = 'content://media/external/video/media/16';
+  mockRows.push({ id, creationTime: OLD, modificationTime: NOW - 60_000, duration: null });
+  await scanLibrary({ now: NOW });
+  expect(mockStatus.get(id)).toBe('queued');
+});
+
+it('on Android 9 and older, where the query gives no length, reads it from the video instead of calling it too short', async () => {
+  const id = 'content://media/external/video/media/15';
+  mockRows.push({ id, creationTime: OLD, modificationTime: NOW - 60_000, duration: null });
+  mockLengths.set(id, 18_894);
+  await scanLibrary({ now: NOW });
+  expect(mockStatus.get(id)).toBe('queued');
 });
 
 it('queues every clip saved in the same second, even when they arrive between scans', async () => {

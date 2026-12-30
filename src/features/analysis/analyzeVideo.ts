@@ -1,5 +1,6 @@
 import FrameAnalyzer from '../../../modules/frame-analyzer';
 import { pickBest, scoreClip, type ScoredFrame } from '../scoring/score';
+import { lengthStatus } from './length';
 import { planCoarse, planRefineTimes } from './plan';
 
 const ANALYSIS_MAX_SIDE = 960;
@@ -12,6 +13,8 @@ export type VideoAnalysis = {
   best: ScoredFrame[];
   framesAnalysed: number;
   elapsedMs: number;
+  /** Set when the video's own length is outside the checked range; nothing was decoded. */
+  outOfRange?: 'too_short' | 'too_long';
 };
 
 /**
@@ -21,6 +24,11 @@ export type VideoAnalysis = {
 export async function analyzeVideo(uri: string): Promise<VideoAnalysis> {
   const started = Date.now();
   const info = await FrameAnalyzer.getVideoInfo(uri);
+  // The library may not have known the length when the video was listed.
+  const status = lengthStatus(info.durationMs);
+  if (status === 'too_short' || status === 'too_long') {
+    return { durationMs: info.durationMs, best: [], framesAnalysed: 0, elapsedMs: Date.now() - started, outOfRange: status };
+  }
   const plan = planCoarse(info.keyframeTimesMs, info.durationMs);
   const coarse = await FrameAnalyzer.analyzeFrames(uri, plan.times, { exact: plan.exact, maxSide: ANALYSIS_MAX_SIDE });
 

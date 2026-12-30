@@ -19,6 +19,8 @@
     "openDeck": "İncele",
     "scanNew": "Yeni videoları bul",
     "pick": "Video seç",
+    "preparing": "Seçtiğiniz videolar hazırlanıyor…",
+    "pickFailed": "Seçtiğiniz bir video açılamadı. Yeniden seçmeyi deneyin.",
     "analyzing": "En iyi kareleriniz aranıyor… %{done}/%{total}",
     "noFaces": "Net bir yüz bulunamadı",
     "frames": {
@@ -40,7 +42,7 @@
     "emptyState": {
       "noVideos": {
         "title": "Henüz kare yok",
-        "body": "Aşağıdan bir video seçin; en güzel göründüğünüz kareleri bulalım."
+        "body": "Aşağıdan bir video seçin, en güzel göründüğünüz kareleri bulalım."
       },
       "searching": {
         "title": "Videolarınıza bakılıyor",
@@ -78,12 +80,12 @@
     "accessLimited": "Yalnızca seçilen videolar",
     "accessNone": "İzin verilmedi",
     "clear": "Analiz verilerini sil",
-    "privacy": "Videolar bu telefonda incelenir; videolarınız ve kareleriniz hiçbir yere gönderilmez. Android'de Google'ın yüz bulma bileşeni (ML Kit), Google'a görüntü içermeyen teknik bilgi (cihaz bilgisi, hatalar ve bu kuruluma ait bir kimlik) gönderebilir.",
+    "privacy": "Videolar bu telefonda incelenir. Videolarınız ve kareleriniz hiçbir yere gönderilmez. Android'de Google'ın yüz bulma bileşeni (ML Kit), Google'a görüntü içermeyen teknik bilgi (cihaz bilgisi, hatalar ve bu kuruluma ait bir kimlik) gönderebilir.",
     "privacyPolicy": "Gizlilik politikası",
     "clearHint": "Bulunan kareleri ve yüz ölçümlerini bu telefondan siler. Galerinize kaydettiğiniz fotoğraflar yerinde kalır.",
     "storage": "Kapladığı alan: %{size} MB",
     "clearConfirmTitle": "Analiz verileri silinsin mi?",
-    "clearConfirmBody": "Şimdiye kadar bulunan bütün kareler ve yüz ölçümleri silinir. Bu geri alınamaz. Galerinize kaydettiğiniz fotoğraflar silinmez; bundan sonra çektiğiniz videolar yine incelenir.",
+    "clearConfirmBody": "Şimdiye kadar bulunan bütün kareler ve yüz ölçümleri silinir. Bu geri alınamaz. Galerinize kaydettiğiniz fotoğraflar silinmez. Bundan sonra çektiğiniz videolar yine incelenir.",
     "clearConfirm": "Sil"
   },
   "notification": {
@@ -106,7 +108,7 @@
   },
   "errorScreen": {
     "title": "Bir şey ters gitti",
-    "body": "Golden Frame beklenmedik bir sorunla karşılaştı. Kareleriniz ve kaydettiğiniz fotoğraflar yerinde. Yeniden deneyin; sürerse uygulamayı kapatıp açın.",
+    "body": "Golden Frame beklenmedik bir sorunla karşılaştı. Kareleriniz ve kaydettiğiniz fotoğraflar yerinde. Yeniden deneyin. Sorun sürerse uygulamayı kapatıp açın.",
     "retry": "Yeniden dene"
   }
 }

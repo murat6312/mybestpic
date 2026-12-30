@@ -4,7 +4,9 @@ import * as MediaLibrary from 'expo-media-library';
 import Storage from 'expo-sqlite/kv-store';
 import { Platform } from 'react-native';
 
-import { upsertVideo, type VideoStatus } from '../../db/db';
+import { upsertVideo } from '../../db/db';
+import { lengthStatus } from '../analysis/length';
+import { pickMark, whilePicking } from './picking';
 
 const CURSOR_KEYS = {
   [MediaLibrary.AssetField.CREATION_TIME]: 'library.cursor.created',
@@ -15,15 +17,10 @@ type CursorField = keyof typeof CURSOR_KEYS;
 const FIRST_SCAN_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 /** Upper bound for one query; queuing is cheap, the analysis queue paces the real work. */
 export const QUERY_LIMIT = 500;
-const MIN_DURATION_MS = 1500;
-const MAX_DURATION_MS = 10 * 60 * 1000;
 const LIMITED_MAX_VIDEOS = 50;
 
-/** Videos outside the analysed length range are still listed, so the user sees why nothing came of them. */
-function lengthStatus(durationMs: number): VideoStatus {
-  if (durationMs < MIN_DURATION_MS) return 'too_short';
-  return durationMs > MAX_DURATION_MS ? 'too_long' : 'queued';
-}
+/** A length nobody knows is left to the analysis, which reads it from the video itself. */
+const statusFor = (durationMs: number | null) => (durationMs == null ? 'queued' : lengthStatus(durationMs));
 
 export type Access = 'all' | 'limited' | 'none';
 
@@ -83,9 +80,9 @@ export async function scanLibrary({ access = 'all' as Access, now = Date.now() }
 
   let queued = 0;
   for (const row of rows) {
-    const durationMs = row.duration ?? 0;
-    const status = lengthStatus(durationMs);
-    await upsertVideo(row.id, row.creationTime ?? row.modificationTime ?? now, durationMs, status);
+    const durationMs = row.duration ?? (await lengthOf(row.id));
+    const status = statusFor(durationMs);
+    await upsertVideo(row.id, row.creationTime ?? row.modificationTime ?? now, durationMs ?? 0, status);
     if (status === 'queued') queued++;
   }
   recorded.commit();
@@ -93,7 +90,16 @@ export async function scanLibrary({ access = 'all' as Access, now = Date.now() }
   return queued;
 }
 
-/** Lets the user choose videos with the system picker (works without library access). */
+/** Below Android 10 the library query leaves the length out; the video's own record still has it. */
+async function lengthOf(id: string): Promise<number | null> {
+  try {
+    return await new MediaLibrary.Asset(id).getDuration();
+  } catch (error) {
+    console.warn('could not read video length', id, error);
+    return null;
+  }
+}
+
 function removeCopy(uri: string): void {
   try {
     const copy = new File(uri);
@@ -104,7 +110,14 @@ function removeCopy(uri: string): void {
   }
 }
 
-export async function pickVideos(now = Date.now()): Promise<number> {
+/** Lets the user choose videos with the system picker (works without library access). */
+export function pickVideos(now = Date.now()): Promise<number> {
+  // On iPhone a second picker replaces the first, whose result would then never arrive.
+  if (pickMark() === null) return Promise.resolve(0);
+  return whilePicking(() => storePicked(now));
+}
+
+async function storePicked(now: number): Promise<number> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['videos'],
     allowsMultipleSelection: true,
@@ -118,8 +131,7 @@ export async function pickVideos(now = Date.now()): Promise<number> {
     const id = libraryReadable && asset.assetId ? `ph://${asset.assetId}` : asset.uri;
     // The picker copied the whole video into the cache anyway; nothing points to that copy.
     if (id !== asset.uri) removeCopy(asset.uri);
-    const durationMs = asset.duration ?? 0;
-    await upsertVideo(id, now, durationMs, lengthStatus(durationMs));
+    await upsertVideo(id, now, asset.duration ?? 0, statusFor(asset.duration ?? null));
   }
   return result.assets.length;
 }

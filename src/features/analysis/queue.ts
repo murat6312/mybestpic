@@ -10,18 +10,36 @@ const CARD_MAX_SIDE = 1080;
 const MAX_ATTEMPTS = 2;
 
 let running: Promise<number> | null = null;
+/** A call arrived during a run; videos stored since its list was read need one more pass. */
+let again = false;
 
 /**
  * Analyses every queued video one by one and stores its best frames.
  * Returns the number of new candidate frames. Concurrent calls share one run.
  */
 export function processQueue(): Promise<number> {
-  if (!running) {
-    running = run().finally(() => {
-      running = null;
-    });
+  if (running) {
+    again = true;
+    return running;
   }
+  running = runUntilEmpty().finally(() => {
+    running = null;
+  });
   return running;
+}
+
+async function runUntilEmpty(): Promise<number> {
+  let found = 0;
+  try {
+    do {
+      again = false;
+      found += await run();
+    } while (again);
+  } finally {
+    // Once for all passes, so the screen does not show the analysis as over between them.
+    useProgress.getState().set({ running: false });
+  }
+  return found;
 }
 
 async function run(): Promise<number> {
@@ -42,19 +60,23 @@ async function run(): Promise<number> {
         // Lets the home list show this video as being checked rather than waiting.
         useProgress.getState().set({ revision: useProgress.getState().revision + 1 });
         const analysis = await analyzeVideo(assetId);
-        const candidates = [];
-        for (const best of analysis.best) {
-          // One integer time for the card, the database and the later export, so all three match.
-          const timeMs = Math.ceil(best.frame.timeMs);
-          candidates.push({
-            timeMs,
-            score: best.score,
-            cardPath: await FrameAnalyzer.renderCard(assetId, timeMs, CARD_MAX_SIDE),
-            features: { face: best.face, sharpness: best.frame.sharpness, aesthetics: best.frame.aesthetics },
-          });
+        if (analysis.outOfRange) {
+          await setVideoStatus(assetId, analysis.outOfRange);
+        } else {
+          const candidates = [];
+          for (const best of analysis.best) {
+            // One integer time for the card, the database and the later export, so all three match.
+            const timeMs = Math.ceil(best.frame.timeMs);
+            candidates.push({
+              timeMs,
+              score: best.score,
+              cardPath: await FrameAnalyzer.renderCard(assetId, timeMs, CARD_MAX_SIDE),
+              features: { face: best.face, sharpness: best.frame.sharpness, aesthetics: best.frame.aesthetics },
+            });
+          }
+          await saveCandidates(assetId, SCORING_VERSION, candidates);
+          found += candidates.length;
         }
-        await saveCandidates(assetId, SCORING_VERSION, candidates);
-        found += candidates.length;
       } catch (error) {
         console.warn('analysis failed', assetId, error);
         await setVideoStatus(assetId, 'failed');
@@ -63,7 +85,6 @@ async function run(): Promise<number> {
     }
   } finally {
     subscription.remove();
-    useProgress.getState().set({ running: false });
   }
   return found;
 }

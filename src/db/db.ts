@@ -281,11 +281,26 @@ export async function pickedCopies(): Promise<string[]> {
   return rows.map((r) => r.asset_id);
 }
 
-/** Forgets every frame, face measurement and decision. Videos stay as 'cleared' so they are not analysed again. */
-export async function clearAnalyses(): Promise<void> {
+/**
+ * The picker copies and the newest video, read in one statement. Video rows are never deleted, so a
+ * video stored later has a higher rowid than `upTo`.
+ */
+export async function pickedCopiesUpTo(): Promise<{ copies: string[]; upTo: number }> {
+  const rows = await db().getAllAsync<{ id: number; asset_id: string }>('SELECT rowid AS id, asset_id FROM videos');
+  return {
+    copies: rows.filter((r) => r.asset_id.startsWith('file:')).map((r) => r.asset_id),
+    upTo: rows.reduce((max, r) => Math.max(max, r.id), 0),
+  };
+}
+
+/**
+ * Forgets every frame, face measurement and decision. Videos up to rowid `upTo` stay as 'cleared' so
+ * they are not analysed again; one a pick stored meanwhile is left as it is.
+ */
+export async function clearAnalyses(upTo: number): Promise<void> {
   await transaction(async (tx) => {
     await tx.runAsync('DELETE FROM swipes');
     await tx.runAsync('DELETE FROM candidates');
-    await tx.runAsync("UPDATE videos SET status = 'cleared'");
+    await tx.runAsync("UPDATE videos SET status = 'cleared' WHERE rowid <= ?", upTo);
   });
 }

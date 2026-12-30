@@ -19,6 +19,8 @@
     "openDeck": "Review",
     "scanNew": "Find new videos",
     "pick": "Pick a video",
+    "preparing": "Preparing the videos you picked…",
+    "pickFailed": "A video you picked could not be opened. Try picking it again.",
     "analyzing": "Looking for your best frames… %{done}/%{total}",
     "noFaces": "No clear face found",
     "frames": {

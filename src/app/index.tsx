@@ -22,6 +22,9 @@ export default function Home() {
   const [access, setAccess] = useState<Access | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [waiting, setWaiting] = useState<number | null>(null);
+  /** The picker is open or its copies are being stored; a second picker cannot open meanwhile. */
+  const [picking, setPicking] = useState(false);
+  const [pickFailed, setPickFailed] = useState(false);
 
   const reload = useCallback(async () => {
     setAccess(await videoAccess());
@@ -45,10 +48,12 @@ export default function Home() {
 
   if (!isOnboarded()) return <Redirect href="/onboarding" />;
   /** Nothing to review: say why and what to do next. */
-  const emptyState = progress.running ? 'searching' : rows.length ? 'noneWaiting' : 'noVideos';
+  const emptyState = progress.running || picking ? 'searching' : rows.length ? 'noneWaiting' : 'noVideos';
 
   async function findNew() {
     await scanLibrary({ access: access ?? 'all' });
+    // Videos that are not analysed (too short or too long) appear too.
+    await reload();
     await processQueue();
   }
 
@@ -66,7 +71,20 @@ export default function Home() {
   }
 
   async function pick() {
-    if (await pickVideos()) await processQueue();
+    setPicking(true);
+    setPickFailed(false);
+    try {
+      await pickVideos().catch((error: unknown) => {
+        console.warn('pick failed', error);
+        setPickFailed(true);
+      });
+      await reload();
+      // Also analyses videos stored before a failure.
+      await processQueue();
+    } finally {
+      // Kept until the analysis is over, so the screen never shows the pick as done before it starts.
+      setPicking(false);
+    }
   }
 
   return (
@@ -110,6 +128,8 @@ export default function Home() {
                 )}
               </View>
             )}
+            {picking && !progress.running && <Text style={styles.progress}>{t('home.preparing')}</Text>}
+            {pickFailed && <Text style={styles.error}>{t('home.pickFailed')}</Text>}
             {progress.running && (
               <Text style={styles.progress}>
                 {t('home.analyzing', { done: progress.videoIndex, total: progress.videoTotal })}
@@ -123,7 +143,7 @@ export default function Home() {
                 </View>
               )}
               <View style={styles.action}>
-                <Button title={t('home.pick')} variant="secondary" onPress={pick} disabled={progress.running} />
+                <Button title={t('home.pick')} variant="secondary" onPress={pick} disabled={progress.running || picking} />
               </View>
             </View>
           </View>
@@ -181,6 +201,7 @@ const styles = StyleSheet.create({
   heroCount: { fontSize: 22, fontWeight: '700', color: colors.text },
   heroBody: { color: colors.muted, fontSize: 16 },
   progress: { color: colors.muted },
+  error: { color: colors.skip },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1 },
   row: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 14, padding: spacing.sm, gap: spacing.md, alignItems: 'center' },
