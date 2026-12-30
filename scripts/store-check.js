@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.dirname(require.resolve('../package.json'));
 
 function missing({ pagesUrl, pages }) {
   const problems = [];
