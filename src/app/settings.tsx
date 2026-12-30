@@ -11,10 +11,9 @@ import { privacyPolicyUrl } from '../features/legal/links';
 import {
   cancelPendingDigest,
   disableNotifications,
-  enableNotifications,
   notificationsAllowed,
-  notificationsBlocked,
   notificationsEnabled,
+  switchNotificationsOn,
 } from '../features/notify/notify';
 import { clearAnalysisData, storageUsed } from '../features/storage/cleanup';
 import { i18n, t } from '../i18n/i18n';
@@ -58,12 +57,12 @@ export default function Settings() {
 
   async function toggleNotify(value: boolean) {
     if (value) {
-      const granted = await enableNotifications();
-      setNotify(granted);
-      setOffInPhone(false);
-      if (granted) await registerBackgroundScan();
-      // The phone no longer asks; only its settings can allow notifications again.
-      else if (await notificationsBlocked()) await Linking.openSettings();
+      const result = await switchNotificationsOn();
+      setNotify(result === 'granted');
+      setOffInPhone(result === 'blocked');
+      // The scan checks the permission each time, so it can be registered before the phone allows notifications.
+      if (result !== 'denied') await registerBackgroundScan();
+      if (result === 'blocked') await Linking.openSettings();
     } else {
       await disableNotifications();
       setNotify(false);

@@ -32,10 +32,11 @@ it('scans, analyses and schedules the digest while notifications are allowed and
   expect(mockCalls).toEqual(['scan', 'analyse', 'digest']);
 });
 
-it('does nothing when notifications were turned off in the phone settings', async () => {
+it('with notifications off in the phone settings neither scans nor analyses, and only takes back a pending summary', async () => {
+  // The phone would drop that summary, yet it would count as delivered.
   mockState.allowed = false;
   await mockTask();
-  expect(mockCalls).toEqual([]);
+  expect(mockCalls).toEqual(['digest']);
 });
 
 it('does nothing with access to selected videos only', async () => {

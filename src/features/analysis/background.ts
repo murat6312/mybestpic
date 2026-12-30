@@ -12,9 +12,12 @@ export const BACKGROUND_SCAN_TASK = 'mybestpic-background-scan';
 // The scan only feeds the daily notification: with notifications off in the phone's settings it stops too.
 TaskManager.defineTask(BACKGROUND_SCAN_TASK, async () => {
   try {
-    if (!(await notificationsAllowed()) || (await videoAccess()) !== 'all') {
+    if (!(await notificationsAllowed())) {
+      // Takes back a pending summary the phone would drop, so its frames go into the next one.
+      await scheduleDigest();
       return BackgroundTask.BackgroundTaskResult.Success;
     }
+    if ((await videoAccess()) !== 'all') return BackgroundTask.BackgroundTaskResult.Success;
     await scanLibrary();
     await processQueue();
     await scheduleDigest();

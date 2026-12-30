@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../components/Button';
 import { registerBackgroundScan } from '../features/analysis/background';
 import { catchUp } from '../features/analysis/catchUp';
 import { videoAccess } from '../features/library/library';
-import { enableNotifications } from '../features/notify/notify';
+import { switchNotificationsOn } from '../features/notify/notify';
 import { setOnboarded } from '../features/settings/settings';
 import { t } from '../i18n/i18n';
 import { colors, spacing } from '../theme';
@@ -28,8 +28,11 @@ export default function Onboarding() {
   }
 
   async function allowNotifications() {
-    if (await enableNotifications()) await registerBackgroundScan();
+    const result = await switchNotificationsOn();
+    if (result !== 'denied') await registerBackgroundScan();
     finish();
+    // Only the phone's settings can allow them now; the choice is kept and Settings shows the state.
+    if (result === 'blocked') await Linking.openSettings();
   }
 
   return (

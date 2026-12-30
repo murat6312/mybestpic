@@ -30,25 +30,55 @@ export function notificationsEnabled(): boolean {
 const isGranted = (response: Notifications.NotificationPermissionsStatus) =>
   response.granted || response.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
 
-/** The app switch is on and the phone still allows notifications (they can be turned off in the phone's settings). */
-export async function notificationsAllowed(): Promise<boolean> {
-  return notificationsEnabled() && isGranted(await Notifications.getPermissionsAsync());
+/** On Android the phone's settings can also turn off just the app's notification category. */
+async function categoryOff(): Promise<boolean> {
+  if (Platform.OS !== 'android') return false;
+  const channel = await Notifications.getNotificationChannelAsync(CHANNEL);
+  return channel?.importance === Notifications.AndroidImportance.NONE;
 }
 
-/** The phone no longer shows the permission prompt; only its settings can turn notifications back on. */
-export async function notificationsBlocked(): Promise<boolean> {
+/** The app switch is on and the phone still allows notifications (they can be turned off in the phone's settings). */
+export async function notificationsAllowed(): Promise<boolean> {
+  return notificationsEnabled() && isGranted(await Notifications.getPermissionsAsync()) && !(await categoryOff());
+}
+
+/** Only the phone's settings can allow notifications again: it no longer asks, or the category is off. */
+async function notificationsBlocked(): Promise<boolean> {
   const response = await Notifications.getPermissionsAsync();
-  return !isGranted(response) && !response.canAskAgain;
+  return isGranted(response) ? categoryOff() : !response.canAskAgain;
+}
+
+/**
+ * The switch in Settings was turned on. While the phone can still ask, it asks; a refusal there is
+ * just a no. Once only the phone's settings can allow notifications, nothing is asked and the choice
+ * is kept, so summaries and the background scan start as soon as the phone allows them.
+ */
+export async function switchNotificationsOn(): Promise<'granted' | 'denied' | 'blocked'> {
+  await ensureCategory();
+  if (await notificationsBlocked()) {
+    Storage.setItemSync(ENABLED_KEY, '1');
+    return 'blocked';
+  }
+  if (!(await enableNotifications())) return 'denied';
+  // An "Allow" in the prompt does not turn the category back on; only the phone's settings can.
+  return (await categoryOff()) ? 'blocked' : 'granted';
+}
+
+/**
+ * Creates the app's notification category on Android: the permission prompt shows only once one
+ * exists (Android 13+), and without it summaries would go to a fallback category the app does not
+ * check. A category the user changed in the phone's settings stays as it is.
+ */
+async function ensureCategory(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(CHANNEL, {
+    name: t('notification.title'),
+    importance: Notifications.AndroidImportance.DEFAULT,
+  });
 }
 
 export async function enableNotifications(): Promise<boolean> {
-  if (Platform.OS === 'android') {
-    // Android 13+ shows the permission prompt only once a channel exists.
-    await Notifications.setNotificationChannelAsync(CHANNEL, {
-      name: t('notification.title'),
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
-  }
+  await ensureCategory();
   const granted = isGranted(await Notifications.requestPermissionsAsync());
   Storage.setItemSync(ENABLED_KEY, granted ? '1' : '0');
   return granted;
@@ -56,7 +86,7 @@ export async function enableNotifications(): Promise<boolean> {
 
 export async function disableNotifications(): Promise<void> {
   Storage.setItemSync(ENABLED_KEY, '0');
-  await cancelPendingDigest();
+  await withdrawPendingDigest(Date.now());
 }
 
 function lastDelivery(): number {
@@ -69,7 +99,12 @@ function lastDelivery(): number {
  * From the foreground (allowImmediate = false) nothing is sent right away: the user is in the app.
  */
 export async function scheduleDigest({ allowImmediate = true, now = new Date() } = {}): Promise<boolean> {
-  if (!notificationsEnabled()) return false;
+  // A summary the phone cannot show would count as delivered and its frames would never be announced.
+  // Also after a refusal in the prompt, which turns the app switch off without taking it back.
+  if (!(await notificationsAllowed())) {
+    await withdrawPendingDigest(now.getTime());
+    return false;
+  }
   const last = lastDelivery();
   const when = deliveryTime(now);
   if (!canSchedule(last, when, now)) return false;
@@ -96,6 +131,15 @@ export async function scheduleDigest({ allowImmediate = true, now = new Date() }
   Storage.setItemSync(LAST_DELIVERY_KEY, String(when.getTime()));
   Storage.setItemSync(SINCE_KEY, String(since));
   return true;
+}
+
+/** Takes back a summary that has not gone out; the next one counts from where this one started. */
+async function withdrawPendingDigest(now: number): Promise<void> {
+  if (lastDelivery() <= now) return;
+  await Notifications.cancelScheduledNotificationAsync(DIGEST_ID);
+  const since = Number(Storage.getItemSync(SINCE_KEY)) || 0;
+  if (since > 0) Storage.setItemSync(LAST_DELIVERY_KEY, String(since));
+  else Storage.removeItemSync(LAST_DELIVERY_KEY);
 }
 
 /** The user already reviewed everything: drop a digest that has not gone out yet. */
