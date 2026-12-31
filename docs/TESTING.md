@@ -67,10 +67,10 @@ Manual end-to-end tests on the Android emulator (API 36, x86_64, software video 
 | Skipped frames' cards deleted two days later (space used 1.4 MB → 1.0 MB) | pass |
 | Delete analysis data → 0.0 MB, home shows "No frames yet", videos are not analysed again | pass |
 | Empty home and "looking through your videos" states | pass |
-| Found and fixed: two catch-ups finishing together ran the clean-up twice → "cannot start a transaction within a transaction" (b5e993d) | fixed, unit test |
+| Found and fixed: two catch-ups finishing together ran the clean-up twice → "cannot start a transaction within a transaction" (c8b7eb5) | fixed, unit test |
 | Error screen | not run on the emulator (the trigger exists only in development builds) |
 
-## 2026-12-30 — privacy fixes (release build of 7d0c578, emulator API 36, English UI)
+## 2026-12-30 — privacy fixes (release build of eb1423d, emulator API 36, English UI)
 
 | Check | Result |
 |---|---|
@@ -85,9 +85,9 @@ Manual end-to-end tests on the Android emulator (API 36, x86_64, software video 
 | iPhone: picker copy deleted at once, SQLite folder excluded from backup | not run (no Mac or iPhone); unit tests and code review only |
 | Android 10–12 without the write permission | not run (no image for API 29–32 installed); the package manager drops a permission above its `maxSdkVersion`, so expo-media-library no longer asks for it there |
 
-## 2026-12-30 — review fixes (release builds after 7d0c578, emulator API 36, English UI)
+## 2026-12-30 — review fixes (release builds after eb1423d, emulator API 36, English UI)
 
-Two independent reviews of 7d0c578 found problems in the notification switch, the Android notification category and the picker copies; these checks cover the fixed builds.
+Two independent reviews of eb1423d found problems in the notification switch, the Android notification category and the picker copies; these checks cover the fixed builds.
 
 | Check | Result |
 |---|---|
@@ -121,5 +121,5 @@ Two independent reviews of 7d0c578 found problems in the notification switch, th
 
 | Check | Result |
 |---|---|
-| EAS iOS simulator build of commit 31dd67e (includes the Swift `excludeFromBackup` function from 7d0c578), build 1078d68c-31ee-45e3-a966-b6b6023651ec, about 7 minutes | pass (compiles) |
+| EAS iOS simulator build of commit 4a14f3d (includes the Swift `excludeFromBackup` function from eb1423d), build 1078d68c-31ee-45e3-a966-b6b6023651ec, about 7 minutes | pass (compiles) |
 | Running it on a simulator or an iPhone | not done: nothing on iOS has been run, only compiled |

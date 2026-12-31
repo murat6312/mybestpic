@@ -96,7 +96,7 @@ Test videos are not part of the repository. Put your own clips in `test-videos/`
 ## Why it stopped
 
 - **Few people look for this.** Twelve iPhone apps promise to pick the best frames of a video. In 15 countries they have 112 ratings in total, 92 of them for one app (checked on 30 December 2026).
-- **Frame quality was not the problem.** In a small blind comparison on three stock clips, the frames picked here scored slightly higher than those of a free web tool (7.25 against 6.0 out of 10, judged by AI models, not people).
+- **Frame quality was not the problem.** In a small blind comparison on three stock clips, the frames picked here scored slightly higher than those of a free web tool (7.25 against 6.0 out of 10, judged by software, not people).
 - **The app was meant to work without being opened, and iPhones limit that.** iOS runs this kind of background work only if the app was opened in the past couple of weeks and was not swiped away. Someone who records a video once a month would rarely get the evening reminder.
 
 Known problem: on the Android emulator many frames of a 4K clip could not be decoded, and the app then says "No clear face found" instead of reporting a reading error. It was not checked on a real phone.
@@ -108,7 +108,7 @@ Verified on the Android emulator (API 36); the full test matrix is in [docs/TEST
 - Swipe right saves a full-resolution JPEG with the original capture date; swipe left and undo are stored correctly.
 - Background task runs while the app is closed and analyses new videos; daytime finds schedule the digest for 20:30, reviewing everything cancels it, and tapping the notification opens the deck.
 
-iOS: the app, including the Swift module, compiles in an EAS iOS simulator build (last checked 30 Dec 2026 on commit 31dd67e, profile `ios-simulator`). It has not been run on a simulator or a device; device testing waits for an Apple Developer account.
+iOS: the app, including the Swift module, compiles in an EAS iOS simulator build (last checked 30 Dec 2026 on commit 4a14f3d, profile `ios-simulator`). It has not been run on a simulator or a device; device testing waits for an Apple Developer account.
 
 Not done when development stopped:
 - [ ] iOS device testing
