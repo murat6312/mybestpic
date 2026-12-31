@@ -4,6 +4,8 @@ You recorded a video instead of taking photos. Golden Frame scans your own galle
 
 > Store title: "Golden Frame: Video to Photo". Cross-platform (Android + iOS), React Native + Expo SDK 57, TypeScript. No backend: videos and frames never leave the phone (on Android, ML Kit sends Google technical usage data without images).
 
+**Development stopped on 31 December 2026; never released in a store.** The reasons are [below](#why-it-stopped).
+
 ## Screenshots
 
 | Onboarding | Best moments | Swipe to keep |
@@ -91,6 +93,14 @@ node scripts/make-icons.js assets                  # regenerate app, adaptive, s
 
 Test videos are not part of the repository. Put your own clips in `test-videos/` (ignored by git) and copy them to the emulator with `adb push`.
 
+## Why it stopped
+
+- **Few people look for this.** Twelve iPhone apps promise to pick the best frames of a video. In 15 countries they have 112 ratings in total, 92 of them for one app (checked on 30 December 2026).
+- **Frame quality was not the problem.** In a small blind comparison on three stock clips, the frames picked here scored slightly higher than those of a free web tool (7.25 against 6.0 out of 10, judged by AI models, not people).
+- **The app was meant to work without being opened, and iPhones limit that.** iOS runs this kind of background work only if the app was opened in the past couple of weeks and was not swiped away. Someone who records a video once a month would rarely get the evening reminder.
+
+Known problem: on the Android emulator many frames of a 4K clip could not be decoded, and the app then says "No clear face found" instead of reporting a reading error. It was not checked on a real phone.
+
 ## Status
 
 Verified on the Android emulator (API 36); the full test matrix is in [docs/TESTING.md](docs/TESTING.md):
@@ -100,7 +110,7 @@ Verified on the Android emulator (API 36); the full test matrix is in [docs/TEST
 
 iOS: the app, including the Swift module, compiles in an EAS iOS simulator build (last checked 30 Dec 2026 on commit 31dd67e, profile `ios-simulator`). It has not been run on a simulator or a device; device testing waits for an Apple Developer account.
 
-Next:
+Not done when development stopped:
 - [ ] iOS device testing
 - [ ] Android new-video content trigger (faster than the hourly check)
 - [ ] Score calibration on real phone videos (portrait, HDR)
